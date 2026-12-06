@@ -6,6 +6,12 @@ on:
     paths:
       - "rules/**.yaml"
       - "rules/**.mrs"
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "要 purge 的规则文件，逗号分隔；留空则处理全部"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -25,15 +31,24 @@ jobs:
       - name: Collect changed rule files
         id: changed
         env:
+          EVENT: ${{ github.event_name }}
+          INPUT_FILES: ${{ inputs.files }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ -n "$INPUT_FILES" ]; then
+              files=$(printf '%s' "$INPUT_FILES" | tr ',' '\n')
+            else
+              files=$(git ls-files 'rules/*.yaml' 'rules/*.mrs')
+            fi
+          elif [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
             files=$(git ls-files 'rules/*.yaml' 'rules/*.mrs')
           else
             files=$(git diff --name-only "$BEFORE" "$AFTER" -- 'rules/*.yaml' 'rules/*.mrs')
           fi
+          files=$(printf '%s\n' "$files" | sed '/^[[:space:]]*$/d')
           if [ -z "$files" ]; then
             echo "没有规则文件改动，跳过。"
             echo "files=" >> "$GITHUB_OUTPUT"
