@@ -1,0 +1,74 @@
+name: purge-jsdelivr
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "rules/**.yaml"
+      - "rules/**.mrs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: purge-jsdelivr
+  cancel-in-progress: true
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Collect changed rule files
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            files=$(git ls-files 'rules/*.yaml' 'rules/*.mrs')
+          else
+            files=$(git diff --name-only "$BEFORE" "$AFTER" -- 'rules/*.yaml' 'rules/*.mrs')
+          fi
+          if [ -z "$files" ]; then
+            echo "没有规则文件改动，跳过。"
+            echo "files=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "变动的规则文件："
+          echo "$files"
+          # 多行结果转成单行，供后续步骤逐条 purge
+          joined=$(printf '%s\n' "$files" | paste -sd ',' -)
+          echo "files=$joined" >> "$GITHUB_OUTPUT"
+
+      - name: Purge jsDelivr cache
+        if: steps.changed.outputs.files != ''
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+          FILES: ${{ steps.changed.outputs.files }}
+        run: |
+          set -euo pipefail
+          IFS=',' read -ra list <<< "$FILES"
+          fail=0
+          for f in "${list[@]}"; do
+            # jsDelivr 文件路径保留原字符（含 +，不要 URL 编码）
+            url="https://purge.jsdelivr.net/gh/${REPO}@${REF}/${f}"
+            echo "purge: $url"
+            code=$(curl -sS -o /tmp/resp -w '%{http_code}' --max-time 30 "$url" || echo "000")
+            body=$(head -c 300 /tmp/resp)
+            echo "  http=$code body=$body"
+            # 200 但被限流（throttled=true）也视为失败，触发重试
+            if [ "$code" != "200" ] || grep -q '"throttled": *true' <<< "$body"; then
+              echo "::warning::purge 失败 $url（http=$code），继续处理其它文件"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::有文件 purge 失败，请重试或检查文件路径。"
+            exit 1
+          fi
