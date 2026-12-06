@@ -1,0 +1,180 @@
+# NAME: auto-direct
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN: 1
+# DOMAIN-SUFFIX: 114
+# DOMAIN-KEYWORD: 4
+# IP-CIDR: 17
+# IP-ASN: 1
+# TOTAL: 137
+#
+# 直连兜底：NTP、国内站点、ZJU 校内、腾讯 ASN。
+# 模板以 RULE-SET,auto-direct,DIRECT 引用，条目里不写策略。
+
+payload:
+
+  # NTP 校时：必须直连，避免被 geolocation-!cn 分流到代理导致时间不准
+  - DOMAIN-SUFFIX,pool.ntp.org
+  - DOMAIN-SUFFIX,ntp.org
+  - DOMAIN-SUFFIX,ntp.aliyun.com
+  - DOMAIN-SUFFIX,ntp.tencent.com
+  - DOMAIN-SUFFIX,time.windows.com
+  - DOMAIN-SUFFIX,time.apple.com
+
+  - DOMAIN-SUFFIX,xingkeele.com
+  - DOMAIN-SUFFIX,deepseek.com
+
+  # 予舍（yushe）国内站点，源站 WAF 拒绝机房 IP
+  - DOMAIN-SUFFIX,yushe.org
+  - DOMAIN-SUFFIX,yushe-cdn.top
+
+  # 开发环境 杭州树诚  杭州7院
+  - DOMAIN-SUFFIX,hzshucheng.com
+  - DOMAIN-SUFFIX,hz7hospital.com
+
+  # 新华三
+  - DOMAIN-SUFFIX,h3c.com
+  - DOMAIN-SUFFIX,h3c.com.cn
+  # 苹果礼品卡购买 sea group 子公司
+  - DOMAIN-SUFFIX,seagm.com
+  # 豆包输入法
+  - DOMAIN-SUFFIX,ime.doubao.com
+  - DOMAIN-SUFFIX,speech.bytedance.com
+  - DOMAIN-SUFFIX,frontier-audio-ime-quic.doubao.com
+  - DOMAIN-SUFFIX,frontier-audio-ime-ws.doubao.com
+
+  # 体育直播
+  - DOMAIN-KEYWORD,sportsteam
+  - DOMAIN-SUFFIX,yjjcfw.com
+  - DOMAIN-SUFFIX,bbs456.com
+  - DOMAIN-SUFFIX,ntcwix.com
+  - DOMAIN-SUFFIX,qmuiw.com
+  - DOMAIN-SUFFIX,gzxdby.com
+  - DOMAIN-SUFFIX,yumixiu768.com
+  - DOMAIN-SUFFIX,livehwc4.com
+  - DOMAIN-SUFFIX,htfbudv.com
+  - DOMAIN-SUFFIX,u5rq.com
+  # 微信/腾讯域名不再单列：订阅里 RULE-SET,tencent 已覆盖
+  # （DOMAIN-SUFFIX,qq.com 含 weixin.qq.com/wx.qq.com，另含 qpic/qlogo/gtimg/
+  #  wechat.com/servicewechat.com/weixinbridge.com）。
+  # tencent 规则集未收录的微信直连域名（原模板内联规则收敛）
+  - DOMAIN,slife.xy-asia.com
+  - DOMAIN-SUFFIX,wechatos.net
+
+  # 88直播系
+  - DOMAIN-SUFFIX,88zhibo.cc
+  - DOMAIN-KEYWORD,88kanqiu
+
+  # GitHub加速
+  - DOMAIN-SUFFIX,kkgithub.com
+  - DOMAIN-SUFFIX,gitclone.com
+  - DOMAIN-SUFFIX,gh-proxy.com
+  - DOMAIN-SUFFIX,ghproxy.net
+
+  # 常用镜像
+  - DOMAIN-SUFFIX,hf-mirror.com
+  - DOMAIN-SUFFIX,npmmirror.com
+
+  # ===== ZJU 校内域名（含自定义追加）=====
+  - DOMAIN-SUFFIX,zju.edu.cn
+  - DOMAIN-KEYWORD,cc98
+  - DOMAIN-KEYWORD,nexushd
+  - DOMAIN-SUFFIX,icsr.wiki
+  - DOMAIN-SUFFIX,zjusec.com
+  - DOMAIN-SUFFIX,zjusec.net
+  - DOMAIN-SUFFIX,zjusec.top
+  - DOMAIN-SUFFIX,zjusct.io
+  - DOMAIN-SUFFIX,zjueva.net
+  - DOMAIN-SUFFIX,zjuqsc.com
+  - DOMAIN-SUFFIX,acm.org
+  - DOMAIN-SUFFIX,cnki.net
+  - DOMAIN-SUFFIX,gtadata.com
+  - DOMAIN-SUFFIX,jstor.org
+  - DOMAIN-SUFFIX,webofscience.com
+  - DOMAIN-SUFFIX,inoteexpress.com
+  - DOMAIN-SUFFIX,pnas.org
+  - DOMAIN-SUFFIX,cnpereading.com
+  - DOMAIN-SUFFIX,sciencemag.org
+  - DOMAIN-SUFFIX,cas.org
+  - DOMAIN-SUFFIX,webofknowledge.com
+  - DOMAIN-SUFFIX,pkulaw.com
+  - DOMAIN-SUFFIX,sslibrary.com
+  - DOMAIN-SUFFIX,serialssolutions.com
+  - DOMAIN-SUFFIX,duxiu.com
+  - DOMAIN-SUFFIX,wanfangdata.com.cn
+  - DOMAIN-SUFFIX,koolearn.com
+  - DOMAIN-SUFFIX,cssci.nju.edu.cn
+  - DOMAIN-SUFFIX,science.org
+  - DOMAIN-SUFFIX,aps.org
+  - DOMAIN-SUFFIX,incopat.com
+  - DOMAIN-SUFFIX,oup.com
+  - DOMAIN-SUFFIX,ajtmh.org
+  - DOMAIN-SUFFIX,futuremedicine.com
+  - DOMAIN-SUFFIX,tandfonline.com
+  - DOMAIN-SUFFIX,genetics.org
+  - DOMAIN-SUFFIX,healthaffairs.org
+  - DOMAIN-SUFFIX,rsna.org
+  - DOMAIN-SUFFIX,iospress.com
+  - DOMAIN-SUFFIX,allenpress.com
+  - DOMAIN-SUFFIX,asabe.org
+  - DOMAIN-SUFFIX,geoscienceworld.org
+  - DOMAIN-SUFFIX,sagepub.com
+  - DOMAIN-SUFFIX,ajnr.org
+  - DOMAIN-SUFFIX,ajhp.org
+  - DOMAIN-SUFFIX,annals.org
+  - DOMAIN-SUFFIX,esajournals.org
+  - DOMAIN-SUFFIX,informs.org
+  - DOMAIN-SUFFIX,cshlpress.com
+  - DOMAIN-SUFFIX,nrcresearchpress.cn
+  - DOMAIN-SUFFIX,royalsocietypublishing.org
+  - DOMAIN-SUFFIX,oxfordjournals.org
+  - DOMAIN-SUFFIX,aspbjournals.org
+  - DOMAIN-SUFFIX,sciencesocieties.org
+  - DOMAIN-SUFFIX,degruyter.com
+  - DOMAIN-SUFFIX,cshprotocols.org
+  - DOMAIN-SUFFIX,liebertonline.com
+  - DOMAIN-SUFFIX,polymerjournals.com
+  - DOMAIN-SUFFIX,csiro.au
+  - DOMAIN-SUFFIX,iop.org
+  - DOMAIN-SUFFIX,electrochem.org
+  - DOMAIN-SUFFIX,ametsoc.org
+  - DOMAIN-SUFFIX,portlandpress.com
+  - DOMAIN-SUFFIX,nrcresearchpress.com
+  - DOMAIN-SUFFIX,arabidopsis.org
+  - DOMAIN-SUFFIX,springerlink.com
+  - DOMAIN-SUFFIX,highwire.org
+  - DOMAIN-SUFFIX,ovid.com
+  - DOMAIN-SUFFIX,rsc.org
+  - DOMAIN-SUFFIX,bmj.org
+  - DOMAIN-SUFFIX,aip.org
+  - DOMAIN-SUFFIX,springer.com
+  - DOMAIN-SUFFIX,iwaponline.com
+  - DOMAIN-SUFFIX,rsnajnls.org
+  - DOMAIN-SUFFIX,karger.com
+  - DOMAIN-SUFFIX,plantcell.org
+  - DOMAIN-SUFFIX,jamanetwork.com
+  - DOMAIN-SUFFIX,nejm.org
+  - DOMAIN-SUFFIX,icevirtuallibrary.com
+  - DOMAIN-SUFFIX,cdnsciencepub.com
+  # ===== ZJU 校内 IP 段 =====
+  - IP-CIDR,10.0.0.0/8,no-resolve
+  - IP-CIDR,58.196.192.0/19,no-resolve
+  - IP-CIDR,58.196.224.0/20,no-resolve
+  - IP-CIDR,58.200.100.0/24,no-resolve
+  - IP-CIDR,210.32.0.0/20,no-resolve
+  - IP-CIDR,210.32.128.0/19,no-resolve
+  - IP-CIDR,210.32.160.0/21,no-resolve
+  - IP-CIDR,210.32.168.0/22,no-resolve
+  - IP-CIDR,210.32.172.0/23,no-resolve
+  - IP-CIDR,210.32.174.0/24,no-resolve
+  - IP-CIDR,210.32.176.0/20,no-resolve
+  - IP-CIDR,222.205.0.0/17,no-resolve
+  # ===== RVPN / WebVPN 域名及固定 IP =====
+  - IP-CIDR,61.175.193.50/32,no-resolve
+  - IP-CIDR,124.160.105.200/32,no-resolve
+  - IP-CIDR,218.108.88.254/32,no-resolve
+  - IP-CIDR,10.3.9.92/31,no-resolve
+  - IP-CIDR,10.3.9.94/32,no-resolve
+  # ===== 腾讯 ASN 兜底（微信/QQ 裸 IP 连接） =====
+  - IP-ASN,132203,no-resolve

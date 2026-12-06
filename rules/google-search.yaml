@@ -1,0 +1,20 @@
+# NAME: google-search
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN: 7
+# DOMAIN-KEYWORD: 2
+# TOTAL: 9
+#
+# 搜索入口与搜索结果静态资源；Google 其他服务由 GEOSITE,google 兜底。
+
+payload:
+  - DOMAIN,google.com
+  - DOMAIN,google.com.hk
+  - DOMAIN,google.com.tw
+  - DOMAIN,google.co.jp
+  - DOMAIN,google.com.sg
+  - DOMAIN-KEYWORD,www.google.
+  - DOMAIN-KEYWORD,encrypted-tbn
+  - DOMAIN,www.gstatic.com
+  - DOMAIN,ssl.gstatic.com

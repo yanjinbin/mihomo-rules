@@ -1,0 +1,14 @@
+# NAME: emby-direct
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN-SUFFIX: 2
+# TOTAL: 2
+#
+# micu Emby 直连列表。
+
+payload:
+  # micu emby 直连列表
+  - DOMAIN-SUFFIX,tv.micu.hk
+  - DOMAIN-SUFFIX,tv1.micu.hk
+

@@ -1,0 +1,11 @@
+# NAME: temp-direct
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN-SUFFIX: 1
+# TOTAL: 1
+#
+# 临时直连域名，验证完请删除。
+
+payload:
+  - DOMAIN-SUFFIX,internal-service.com

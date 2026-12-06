@@ -1,0 +1,22 @@
+# NAME: tailscale
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN-SUFFIX: 2
+# IP-CIDR: 1
+# TOTAL: 3
+#
+# Tailscale 虚拟网段与控制 / DERP 域名。
+# 模板现用 GEOSITE,tailscale,DIRECT，本文件仅作备用。
+
+payload:
+  # === 虚拟网段 ===
+  # Tailscale 100.x 虚拟 IP 段（含 MagicDNS 100.100.100.100）
+  - IP-CIDR,100.64.0.0/10,no-resolve
+
+  # === 控制 / 认证 / DERP ===
+  # 涵盖 controlplane / login / derp 全部子域名
+  - DOMAIN-SUFFIX,tailscale.com
+  # DERP 及 API 备用域名
+  - DOMAIN-SUFFIX,tailscale.io
+

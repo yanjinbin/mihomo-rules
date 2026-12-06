@@ -1,0 +1,23 @@
+# NAME: doubaoime-block
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN: 2
+# DOMAIN-SUFFIX: 2
+# TOTAL: 4
+#
+# 拦截豆包输入法遥测/日志，保留云端输入与语音功能。
+# 与 auto-reject 有重叠条目（zijieapi.com、dig.bdurl.net 等），保留本文件便于单独启用。
+
+payload:
+  # TEA / AppLog 上报
+  - DOMAIN,log-link.zijieapi.com
+
+  # ime-net-sdk 后台长连接 / 遥测
+  - DOMAIN,ime-gw.oceancloudapi.com
+
+  # 字节系日志与埋点接口
+  - DOMAIN-SUFFIX,zijieapi.com
+
+  # 字节网络探测 / 配置下发
+  - DOMAIN-SUFFIX,dig.bdurl.net

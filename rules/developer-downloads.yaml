@@ -1,0 +1,60 @@
+# NAME: developer-downloads
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN: 1
+# DOMAIN-SUFFIX: 32
+# TOTAL: 33
+#
+# Go、Node.js/npm、Maven、Gradle、JDK、Kotlin、Rust 等官方下载源。
+# GitHub 由 GEOSITE,github 覆盖，此处不重复；父域名同时覆盖官网与服务。
+
+payload:
+  # Go
+  - DOMAIN,go.dev
+  - DOMAIN-SUFFIX,golang.org
+  - DOMAIN-SUFFIX,go.googlesource.com
+
+  # Node.js / npm / pnpm / Yarn
+  - DOMAIN-SUFFIX,npmjs.org
+  - DOMAIN-SUFFIX,npmjs.com
+  - DOMAIN-SUFFIX,nodejs.org
+  - DOMAIN-SUFFIX,pnpm.io
+  - DOMAIN-SUFFIX,yarnpkg.com
+
+  # Maven
+  - DOMAIN-SUFFIX,maven.org
+  - DOMAIN-SUFFIX,maven.apache.org
+  - DOMAIN-SUFFIX,sonatype.org
+  - DOMAIN-SUFFIX,sonatype.com
+
+  # Gradle
+  - DOMAIN-SUFFIX,gradle.org
+  - DOMAIN-SUFFIX,gradle.com
+
+  # Java / JDK（java.net 属 Oracle，交由 GEOSITE,oracle 处理）
+  - DOMAIN-SUFFIX,openjdk.org
+  - DOMAIN-SUFFIX,adoptium.net
+  - DOMAIN-SUFFIX,adoptopenjdk.net
+  - DOMAIN-SUFFIX,temurin.com
+  - DOMAIN-SUFFIX,azul.com
+  - DOMAIN-SUFFIX,azulcdn.com
+
+  # Kotlin
+  - DOMAIN-SUFFIX,kotlinlang.org
+  - DOMAIN-SUFFIX,jetbrains.com
+  - DOMAIN-SUFFIX,jetbrains.net
+
+  # Rust / Cargo
+  - DOMAIN-SUFFIX,rust-lang.org
+  - DOMAIN-SUFFIX,rustup.rs
+  - DOMAIN-SUFFIX,crates.io
+  - DOMAIN-SUFFIX,docs.rs
+  - DOMAIN-SUFFIX,lib.rs
+
+  # GitLab / Bitbucket / SourceForge
+  - DOMAIN-SUFFIX,gitlab.com
+  - DOMAIN-SUFFIX,gitlab.io
+  - DOMAIN-SUFFIX,bitbucket.org
+  - DOMAIN-SUFFIX,sourceforge.net
+  - DOMAIN-SUFFIX,sourceforge.io

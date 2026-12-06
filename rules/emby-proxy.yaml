@@ -1,0 +1,16 @@
+# NAME: emby-proxy
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN-SUFFIX: 5
+# TOTAL: 5
+#
+# micu Emby 需要代理的列表。
+
+payload:
+  # micu emby 代理列表
+  - DOMAIN-SUFFIX,media.micu.hk
+  - DOMAIN-SUFFIX,micu.me
+  - DOMAIN-SUFFIX,media1.micu.hk
+  - DOMAIN-SUFFIX,media2.micu.hk
+  - DOMAIN-SUFFIX,media3.micu.hk

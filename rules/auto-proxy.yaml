@@ -1,0 +1,52 @@
+# NAME: auto-proxy
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN-SUFFIX: 29
+# TOTAL: 29
+#
+# 需要走代理、又不属于某个特定服务的零散域名。
+
+payload:
+  # figma 服务
+  - DOMAIN-SUFFIX,prodregistryv2.org
+  - DOMAIN-SUFFIX,figma.com
+  - DOMAIN-SUFFIX,featureassets.org
+  # google play store & recaptcha
+  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com
+  - DOMAIN-SUFFIX,services.googleapis.cn
+  - DOMAIN-SUFFIX,recaptcha.net
+  - DOMAIN-SUFFIX,gstatic.cn
+  # vscode / dev tools
+  - DOMAIN-SUFFIX,visualstudio.com
+  - DOMAIN-SUFFIX,vsassets.io
+  - DOMAIN-SUFFIX,vsmarketplacebadge.apphb.com
+  # gitlab
+  - DOMAIN-SUFFIX,gitlab-assets.oss-cn-hongkong.aliyuncs.com
+  - DOMAIN-SUFFIX,gitlab-static.net
+  - DOMAIN-SUFFIX,gitlab.net
+  - DOMAIN-SUFFIX,gitter-static.net
+  - DOMAIN-SUFFIX,gitter.im
+  # microsoft ecosystem
+  - DOMAIN-SUFFIX,microsoft.com
+
+  # other services
+  - DOMAIN-SUFFIX,28.al
+
+  # Community and VPS services
+  - DOMAIN-SUFFIX,sb.sb
+  - DOMAIN-SUFFIX,linux.do
+  - DOMAIN-SUFFIX,nodeseek.com
+  - DOMAIN-SUFFIX,naixi.net
+  - DOMAIN-SUFFIX,v.ps
+  - DOMAIN-SUFFIX,vmiss.com
+  - DOMAIN-SUFFIX,dmit.com
+
+  # Library services
+  - DOMAIN-SUFFIX,annas-archive.gl
+  - DOMAIN-SUFFIX,z-lib.sk
+
+  # Hospital services
+  - DOMAIN-SUFFIX,xingk.com
+  - DOMAIN-SUFFIX,xingk.com.cn
+  - DOMAIN-SUFFIX,zs-hospital.sh.cn

@@ -1,0 +1,68 @@
+# NAME: auto-reject
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN: 3
+# DOMAIN-SUFFIX: 10
+# DOMAIN-KEYWORD: 5
+# IP-CIDR: 13
+# TOTAL: 31
+#
+# 自动拦截：PCDN / 广告 / 隐私 / 遥测。
+
+payload:
+  # ===== Bilibili PCDN / Edge CDN =====
+  # 拦截 B站 PCDN 节点，触发播放器 fallback 降级到官方 IDC 骨干网 CDN
+  - DOMAIN-KEYWORD,pcdn
+  - DOMAIN-SUFFIX,mcdn.bilivideo.cn
+  - DOMAIN-SUFFIX,mcdn.bilivideo.com
+  - DOMAIN-SUFFIX,mountaintoys.cn
+
+  # ===== Google Telemetry / Logging =====
+  # 阻止 Google 网络错误日志 (NEL) 遥测与诊断数据上报
+  - DOMAIN-SUFFIX,nel.goog
+
+  # ===== Doubao / Bytedance telemetry =====
+  # ime-net-sdk 后台长连接 / 遥测
+  - DOMAIN,ime-gw.oceancloudapi.com
+  - DOMAIN,aweme.snssdk.com
+  # 字节系日志与埋点接口（含 log-link.zijieapi.com）
+  - DOMAIN-SUFFIX,applogcdn.com
+  - DOMAIN-SUFFIX,zijieapi.com
+  # 字节网络探测 / 配置下发
+  - DOMAIN-SUFFIX,dig.bdurl.net
+  # 穿山甲广告包上报
+  - DOMAIN-KEYWORD,-be-pack-sign.pglstatp-toutiao.com
+
+  # ===== 国内 App 广告 / 埋点 =====
+  # 识货 日志上报
+  - DOMAIN-SUFFIX,log.shihuocdn.cn
+  # 快手信息流广告
+  - DOMAIN-KEYWORD,-ad.video.yximgs.com
+  # SM 浏览器 / 其他广告位关键字
+  - DOMAIN-KEYWORD,-ad.sm.cn
+  - DOMAIN-KEYWORD,-ad.wtzw.com
+
+  # ===== 广告 / 统计 SDK 域名 =====
+  # 指掌（zztfly）日志鉴权 + 用户画像上报
+  - DOMAIN-SUFFIX,zztfly.com
+
+  # ===== Ads / Tracking IP（无域名直连上报，原「秋风广告规则」收敛） =====
+  - IP-CIDR,14.29.101.160/32,no-resolve
+  - IP-CIDR,14.29.101.168/32,no-resolve
+  - IP-CIDR,14.29.101.169/32,no-resolve
+  - IP-CIDR,38.190.225.166/32,no-resolve
+  - IP-CIDR,111.20.26.186/32,no-resolve
+  - IP-CIDR,112.84.130.73/32,no-resolve
+  - IP-CIDR,116.142.251.100/32,no-resolve
+  - IP-CIDR,116.177.251.215/32,no-resolve
+  - IP-CIDR,120.77.173.114/32,no-resolve
+  - IP-CIDR,123.56.23.22/32,no-resolve
+  - IP-CIDR,182.254.116.116/32,no-resolve
+  - IP-CIDR,203.205.137.89/32,no-resolve
+  - IP-CIDR,218.77.192.51/32,no-resolve
+
+  # ===== Others =====
+  # keyboard holder
+  - DOMAIN-SUFFIX,leavesc.com
+  - DOMAIN,lbsapi.m.jd.com

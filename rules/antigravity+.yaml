@@ -1,0 +1,128 @@
+# NAME: antigravity+
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-11-29
+# DOMAIN: 4
+# DOMAIN-SUFFIX: 45
+# DOMAIN-KEYWORD: 5
+# IP-CIDR: 1
+# TOTAL: 55
+#
+# Antigravity / Gemini / Google AI 域名与 IP 兜底。
+# 与 gemini+.yaml 内容高度重叠，模板只引用本文件；改域名时两处同步。
+
+payload:
+  # =====================================================
+  # Antigravity 智能体 & 平台后端
+  # =====================================================
+
+  - DOMAIN-KEYWORD,gemini
+  - DOMAIN-KEYWORD,antigravity
+  - DOMAIN-SUFFIX,play.google.com
+  - DOMAIN-SUFFIX,trygravity.ai
+
+  # =====================================================
+  # Gemini 网页端 & AI Studio
+  # =====================================================
+
+  - DOMAIN-SUFFIX,bard.google.com
+
+  - DOMAIN-SUFFIX,aistudio.google
+  - DOMAIN-SUFFIX,aistudio.google.com
+  - DOMAIN-SUFFIX,ai.google.dev
+  - DOMAIN-SUFFIX,ai.studio
+
+  - DOMAIN,makersuite.google.com
+
+  # =====================================================
+  # Google 登录 / OAuth / Identity
+  # =====================================================
+
+  - DOMAIN-SUFFIX,accounts.google.com
+  - DOMAIN,oauth2.googleapis.com
+  - DOMAIN,myaccount.google.com
+  - DOMAIN,account.google.com
+
+  # =====================================================
+  # Google Client API
+  # =====================================================
+
+  - DOMAIN-SUFFIX,clients.google.com
+  - DOMAIN-SUFFIX,clients1.google.com
+  - DOMAIN-SUFFIX,clients2.google.com
+  - DOMAIN-SUFFIX,clients3.google.com
+  - DOMAIN-SUFFIX,clients4.google.com
+  - DOMAIN-SUFFIX,clients5.google.com
+  - DOMAIN-SUFFIX,clients6.google.com
+  - DOMAIN-SUFFIX,clients7.google.com
+  - DOMAIN-SUFFIX,clients8.google.com
+  - DOMAIN-SUFFIX,clients9.google.com
+  - DOMAIN-SUFFIX,clients10.google.com
+
+  # =====================================================
+  # Vertex AI / Gemini API
+  # =====================================================
+  - DOMAIN-SUFFIX,googleapis.com
+  - DOMAIN-SUFFIX,apis.google.com
+
+  - DOMAIN-SUFFIX,vertexai.google
+
+  # =====================================================
+  # Google AI / DeepMind
+  # =====================================================
+
+  - DOMAIN-SUFFIX,deepmind.com
+  - DOMAIN-SUFFIX,deepmind.google
+
+  - DOMAIN-SUFFIX,ai.google
+  - DOMAIN-SUFFIX,generativeai.google
+  - DOMAIN-SUFFIX,gemma.ai
+
+  # =====================================================
+  # Google 用户资源
+  # =====================================================
+
+  - DOMAIN-SUFFIX,googleusercontent.com
+
+  # =====================================================
+  # Google 官方 / 新域名
+  # =====================================================
+
+  - DOMAIN-SUFFIX,withgoogle.com
+  - DOMAIN-SUFFIX,goog
+
+  # =====================================================
+  # Google CDN / Static
+  # =====================================================
+
+  - DOMAIN-SUFFIX,gstatic.com
+
+  - DOMAIN-SUFFIX,gvt1.com
+  - DOMAIN-SUFFIX,gvt2.com
+
+  # =====================================================
+  # NotebookLM / Colab / Developer
+  # =====================================================
+
+  - DOMAIN-SUFFIX,notebooklm.google
+  - DOMAIN-SUFFIX,notebooklm.google.com
+  - DOMAIN-SUFFIX,notebook.google
+  - DOMAIN-SUFFIX,notebook.google.com
+  - DOMAIN-SUFFIX,labs.google
+  - DOMAIN-SUFFIX,labs.google.com
+  - DOMAIN-SUFFIX,jules.google
+  - DOMAIN-SUFFIX,jules.google.com
+  - DOMAIN-SUFFIX,flow.google
+  - DOMAIN-SUFFIX,flow.google.com
+  - DOMAIN-SUFFIX,opal.google
+  - DOMAIN-SUFFIX,opal.google.com
+
+  - DOMAIN-KEYWORD,colab
+  - DOMAIN-KEYWORD,developerprofiles
+  - DOMAIN-KEYWORD,generativelanguage
+
+  # =====================================================
+  # Antigravity 直连 IP 段
+  # =====================================================
+
+  - IP-CIDR,172.217.112.0/21,no-resolve

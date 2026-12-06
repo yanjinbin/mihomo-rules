@@ -1,0 +1,26 @@
+# NAME: mirouter
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-12-06
+# DOMAIN-SUFFIX: 3
+# IP-CIDR: 4
+# TOTAL: 7
+#
+# 小米路由器（BE6500 Pro / BE3600 Pro）出口规则，全部直连。
+# 模板以 RULE-SET,mirouter,DIRECT 引用，条目里不写策略。
+# NTP 故意不在此列表：时间同步不应经过此 RULE-SET 的策略。
+
+payload:
+  # ===== Xiaomi router cloud =====
+  # Management, OTA checks, Mijia IoT channel.
+  - DOMAIN-SUFFIX,miwifi.com
+  - DOMAIN-SUFFIX,miwifi.cn
+  - DOMAIN-SUFFIX,iot.mi.com
+
+  # ===== Observed bare-IP endpoints (no SNI) =====
+  # MiWiFi MQTT (8887) and Mijia Cloud (443). IPs may change; keep the list
+  # current or drop stale entries, since unmatched traffic falls through.
+  - IP-CIDR,39.102.218.79/32,no-resolve
+  - IP-CIDR,124.251.34.69/32,no-resolve
+  - IP-CIDR,39.101.90.207/32,no-resolve
+  - IP-CIDR,120.92.65.240/32,no-resolve
