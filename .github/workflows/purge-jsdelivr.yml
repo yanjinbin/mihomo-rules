@@ -24,7 +24,7 @@ jobs:
   purge:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -39,7 +39,10 @@ jobs:
           set -euo pipefail
           if [ "$EVENT" = "workflow_dispatch" ]; then
             if [ -n "$INPUT_FILES" ]; then
-              files=$(printf '%s' "$INPUT_FILES" | tr ',' '\n')
+              # 允许只写文件名（foo.yaml），自动补 rules/ 前缀
+              files=$(printf '%s' "$INPUT_FILES" | tr ',' '\n' \
+                | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | sed '/^$/d' \
+                | awk 'index($0,"rules/")==1 {print; next} {print "rules/"$0}')
             else
               files=$(git ls-files 'rules/*.yaml' 'rules/*.mrs')
             fi
@@ -49,6 +52,16 @@ jobs:
             files=$(git diff --name-only "$BEFORE" "$AFTER" -- 'rules/*.yaml' 'rules/*.mrs')
           fi
           files=$(printf '%s\n' "$files" | sed '/^[[:space:]]*$/d')
+          if [ -n "$files" ]; then
+            missing=""
+            while IFS= read -r f; do
+              [ -f "$f" ] || missing="$missing $f"
+            done <<< "$files"
+            if [ -n "$missing" ]; then
+              echo "::error::以下文件在仓库中不存在，请检查路径:$missing"
+              exit 1
+            fi
+          fi
           if [ -z "$files" ]; then
             echo "没有规则文件改动，跳过。"
             echo "files=" >> "$GITHUB_OUTPUT"
