@@ -3,10 +3,10 @@
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
 # UPDATED: 2026-11-29
 # DOMAIN: 4
-# DOMAIN-SUFFIX: 45
+# DOMAIN-SUFFIX: 35
 # DOMAIN-KEYWORD: 5
 # IP-CIDR: 1
-# TOTAL: 55
+# TOTAL: 45
 #
 # Antigravity / Gemini / Google AI 域名与 IP 兜底。
 # 与 gemini+.yaml 内容高度重叠，模板只引用本文件；改域名时两处同步。
@@ -104,18 +104,10 @@ payload:
   # NotebookLM / Colab / Developer
   # =====================================================
 
-  - DOMAIN-SUFFIX,notebooklm.google
-  - DOMAIN-SUFFIX,notebooklm.google.com
-  - DOMAIN-SUFFIX,notebook.google
-  - DOMAIN-SUFFIX,notebook.google.com
-  - DOMAIN-SUFFIX,labs.google
-  - DOMAIN-SUFFIX,labs.google.com
-  - DOMAIN-SUFFIX,jules.google
-  - DOMAIN-SUFFIX,jules.google.com
-  - DOMAIN-SUFFIX,flow.google
-  - DOMAIN-SUFFIX,flow.google.com
-  - DOMAIN-SUFFIX,opal.google
-  - DOMAIN-SUFFIX,opal.google.com
+  # google 覆盖 *.google，google.com 覆盖 *.google.com；两行合并原先的
+  # notebooklm/labs/jules/flow/opal 各自的 .google 与 .google.com 成对条目。
+  - DOMAIN-SUFFIX,google
+  - DOMAIN-SUFFIX,google.com
 
   - DOMAIN-KEYWORD,colab
   - DOMAIN-KEYWORD,developerprofiles
