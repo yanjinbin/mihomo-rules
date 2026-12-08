@@ -1,0 +1,27 @@
+# NAME: apple-system-update
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-12-08
+# DOMAIN-SUFFIX: 6
+# TOTAL: 6
+#
+# Apple 系统更新（iOS / iPadOS / macOS / watchOS / tvOS / HomePod）下载通道。
+# 应用商店与其余 Apple 服务不在此列：App Store 走 applestore+，其余由
+# GEOSITE,apple 兜底。模板以 RULE-SET,apple-system-update,🍎 Apple服务 引用。
+#
+# 命中顺序提示：GEOSITE,apple 会把 Apple 域名整体收走，所以本规则集必须
+# 排在 GEOSITE,apple 之前，否则永远匹配不到。
+
+payload:
+  # ── OTA 清单与资产元数据 ──
+  # gdmf.apple.com 是 iOS 16+ / macOS 13+ 的软件更新元数据服务，
+  # 其余为旧版 Software Update 目录服务。
+  - DOMAIN-SUFFIX,gdmf.apple.com
+  - DOMAIN-SUFFIX,mesu.apple.com
+  - DOMAIN-SUFFIX,swscan.apple.com
+  - DOMAIN-SUFFIX,swcdn.apple.com
+
+  # ── 更新内容分发 ──
+  # 系统更新包 CDN 与恢复镜像。
+  - DOMAIN-SUFFIX,updates.cdn-apple.com
+  - DOMAIN-SUFFIX,updates-http.cdn-apple.com
