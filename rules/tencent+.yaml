@@ -1,0 +1,63 @@
+# NAME: tencent+
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-12-08
+# DOMAIN: 2
+# DOMAIN-SUFFIX: 15
+# IP-CIDR: 12
+# IP-ASN: 2
+# TOTAL: 31
+#
+# 腾讯 / 微信 / QQ 核心域名与 ASN 直连兜底。
+# 从 blackmatrix7/ios_rule_script 的 Tencent_Classical.yaml（2518 条）提炼，
+# 只保留根域名与关键 IP 段，子域名由 DOMAIN-SUFFIX 自动覆盖。
+
+payload:
+  # === 根域名（覆盖下列全部分支，无需逐条维护） ===
+  # QQ 与微信：weixin.qq.com / mp.weixin.qq.com / v.qq.com / qzone / QQ 邮箱
+  - DOMAIN-SUFFIX,qq.com
+  # 企业微信：work.weixin.qq.com、wxwork 客户端、会议 voov
+  - DOMAIN-SUFFIX,weixin.com
+  # 微信支付与 QQ 钱包
+  - DOMAIN-SUFFIX,tenpay.com
+  # 微信内置浏览器/JS-SDK 分发，独立根域名，不被 qq.com 覆盖
+  - DOMAIN-SUFFIX,servicewechat.com
+  # 腾讯云与 COS：小程序/公众号附件、对象存储、CDN
+  - DOMAIN-SUFFIX,tencent.com
+  - DOMAIN-SUFFIX,myqcloud.com
+  - DOMAIN-SUFFIX,qcloud.com
+  # 腾讯视频：v.qq.com 之外的正片与 CDN 调度域
+  - DOMAIN-SUFFIX,wetv.vip
+  - DOMAIN-SUFFIX,qlivecdn.com
+  - DOMAIN-SUFFIX,tcdnlive.com
+  - DOMAIN-SUFFIX,tcdnvod.com
+  # 图片、头像、静态资源：聊天原图、朋友圈、表情包
+  - DOMAIN-SUFFIX,qpic.cn
+  - DOMAIN-SUFFIX,qlogo.cn
+  - DOMAIN-SUFFIX,gtimg.com
+  - DOMAIN-SUFFIX,gtimg.cn
+  # 腾讯公共 DNS / HTTPDNS，App 内置调度，劫持会导致分配海外接入点
+  - DOMAIN,dns.pub
+  - DOMAIN,doh.pub
+
+  # === 核心 IP 段（裸 IP 长连接与音视频中继） ===
+  # AS132203 / AS45090 的已知接入节点，域名规则失效时的兜底
+  - IP-CIDR,101.32.104.4/32,no-resolve
+  - IP-CIDR,101.32.104.41/32,no-resolve
+  - IP-CIDR,101.32.104.56/32,no-resolve
+  - IP-CIDR,101.32.118.25/32,no-resolve
+  - IP-CIDR,101.32.133.16/32,no-resolve
+  - IP-CIDR,101.32.133.53/32,no-resolve
+  - IP-CIDR,101.32.133.209/32,no-resolve
+  - IP-CIDR,103.7.28.0/22,no-resolve
+  - IP-CIDR,103.238.16.0/23,no-resolve
+  - IP-CIDR,119.147.8.78/32,no-resolve
+  - IP-CIDR,129.226.3.47/32,no-resolve
+  - IP-CIDR,129.226.107.244/32,no-resolve
+
+  # === ASN 兜底（微信/QQ 长连接、语音视频中继） ===
+  # 注意：client 不支持 IP-ASN 时（iOS sing-box）需依赖上面的 IP-CIDR
+  - IP-ASN,132203,no-resolve
+  - IP-ASN,45090,no-resolve
+  # AS132591 为腾讯跨境调度，加此条会把部分海外服务一并直连；确认需要时再启用
+  # - IP-ASN,132591,no-resolve
