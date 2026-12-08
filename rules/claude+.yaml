@@ -13,12 +13,6 @@
 # Claude / Anthropic 全量域名、遥测、NTP 时区对齐与 IP/ASN 兜底。
 
 payload:
-  # === 核心域名 & 通配关键词（全量兜底） ===
-  # 两条 keyword 覆盖所有含 claude / anthropic 的域名（含主站、API、MCP、Console、Workbench 及未来新增域名）
-  # 注意：classical 规则集里不写策略，实际出口由模板的 RULE-SET,claude+,Claude专用 决定
-  - DOMAIN-KEYWORD,claude
-  - DOMAIN-KEYWORD,anthropic
-
   # === Anthropic / Claude 官方显式域名（优先匹配 & 方便面板统计） ===
   - DOMAIN-SUFFIX,anthropic.com
   - DOMAIN-SUFFIX,anthropic.team
@@ -105,3 +99,9 @@ payload:
   - IP-ASN,401551,no-resolve
   - IP-ASN,400243,no-resolve
   - IP-ASN,4167,no-resolve
+
+  # === 核心域名 keyword 兜底（放最后，避免抢占显式条目的优先级） ===
+  # 两条 keyword 覆盖所有含 claude / anthropic 的域名（含主站、API、MCP、Console、Workbench 及未来新增域名）
+  # 注意：classical 规则集里不写策略，实际出口由模板的 RULE-SET,claude+,Claude专用 决定
+  - DOMAIN-KEYWORD,claude
+  - DOMAIN-KEYWORD,anthropic
