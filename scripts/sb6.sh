@@ -1297,7 +1297,7 @@ profile:
 geo-auto-update: true
 geo-update-interval: 168
 geox-url:
-  mmdb: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country-lite.mmdb"
+  mmdb: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country-lite.mmdb"
 dns:
   enable: true
   ipv6: true

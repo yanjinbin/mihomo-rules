@@ -2,13 +2,13 @@
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
 # UPDATED: 2026-12-08
-# DOMAIN: 8
-# DOMAIN-SUFFIX: 20
+# DOMAIN: 9
+# DOMAIN-SUFFIX: 21
 # DOMAIN-KEYWORD: 5
 # IP-CIDR: 3
 # IP-CIDR6: 1
 # IP-ASN: 5
-# TOTAL: 42
+# TOTAL: 44
 #
 # Claude / Anthropic 全量域名、遥测、NTP 时区对齐与 IP/ASN 兜底。
 
@@ -27,6 +27,8 @@ payload:
   - DOMAIN-SUFFIX,claudeusercontent.com
 
   # === CDN & 静态资源 ===
+  # Anthropic 官方 CDN
+  - DOMAIN,cdn.anthropic.com
   # BunnyCDN 静态资源
   - DOMAIN,servd-anthropic-website.b-cdn.net
   # Cloudflare CDN 节点
@@ -66,7 +68,9 @@ payload:
   - DOMAIN,api.segment.io
 
   # === NTP 时间与时区同步（防止 Claude Code UDP 校时暴露本地时区） ===
-  # 通用公共 NTP 池（含 datadog.pool.ntp.org；需配合开启节点 UDP 转发）
+  # Claude iOS / Datadog 时间同步（与下方 pool.ntp.org 冗余，保留便于识别）
+  - DOMAIN-SUFFIX,datadog.pool.ntp.org
+  # 通用公共 NTP 池（需配合开启节点 UDP 转发）
   - DOMAIN-SUFFIX,pool.ntp.org
   # 通用时间源：暂时关闭，避免与全局 NTP 策略冲突，后续需要时取消注释
   # - DOMAIN,time.cloudflare.com
