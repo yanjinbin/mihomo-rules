@@ -1,34 +1,36 @@
 # NAME: claude+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-11-29
-# DOMAIN: 8
-# DOMAIN-SUFFIX: 14
-# DOMAIN-KEYWORD: 4
+# UPDATED: 2026-12-08
+# DOMAIN: 12
+# DOMAIN-SUFFIX: 20
+# DOMAIN-KEYWORD: 5
 # IP-CIDR: 3
 # IP-CIDR6: 1
 # IP-ASN: 5
-# TOTAL: 35
+# TOTAL: 46
 #
-# Claude / Anthropic 全量域名与 IP 兜底。
+# Claude / Anthropic 全量域名、遥测、NTP 时区对齐与 IP/ASN 兜底。
 
 payload:
-  # === Claude 域名族 ===
-  # 一条 keyword 覆盖所有含 claude 的域名：claude.ai / claude.com / claude.dev /
-  # claude.app / claude.new / claude.site / claudeacademy.com / claudepages.dev /
-  # claudestudio.com / chatbotclaude.com / claudemcpclient.com / claudemcpcontent.com /
-  # claudeusercontent.com 以及后续新增的 claude* 域名，无需逐条维护
+  # === 核心域名 & 通配关键词（全量兜底） ===
+  # 两条 keyword 覆盖所有含 claude / anthropic 的域名（含主站、API、MCP、Console、Workbench 及未来新增域名）
   # 注意：classical 规则集里不写策略，实际出口由模板的 RULE-SET,claude+,Claude专用 决定
   - DOMAIN-KEYWORD,claude
+  - DOMAIN-KEYWORD,anthropic
 
-  # === Anthropic 官方域名（不含 claude 关键词，必须单列） ===
+  # === Anthropic / Claude 官方显式域名（优先匹配 & 方便面板统计） ===
   - DOMAIN-SUFFIX,anthropic.com
   - DOMAIN-SUFFIX,anthropic.team
   - DOMAIN-SUFFIX,anthropicusercontent.com
   - DOMAIN-SUFFIX,ant.dev
   - DOMAIN-SUFFIX,antspace.dev
-  # Claude 短域名（重定向）
+  - DOMAIN-SUFFIX,claude.ai
+  - DOMAIN-SUFFIX,claude.com
   - DOMAIN-SUFFIX,clau.de
+  - DOMAIN-SUFFIX,claudemcpclient.com
+  - DOMAIN-SUFFIX,claudemcpcontent.com
+  - DOMAIN-SUFFIX,claudeusercontent.com
 
   # === CDN & 静态资源 ===
   # BunnyCDN 静态资源
@@ -57,18 +59,25 @@ payload:
   # === 监控 & 遥测 ===
   # 功能开关 / AB 测试
   - DOMAIN-SUFFIX,statsigapi.net
-  # Claude iOS 时间同步 (解决 App 超时问题)
-  - DOMAIN-SUFFIX,datadog.pool.ntp.org
+  # Sentry 错误上报显式后缀 + 通配兜底
+  - DOMAIN-SUFFIX,sentry.io
+  - DOMAIN-KEYWORD,sentry
   # Datadog RUM 当前接收端点：域名中间是连字符，suffix 抓不到，单列
-  - DOMAIN,browser-intake-us5-datadoghq.com
+  - DOMAIN,browser-intake-us5.datadoghq.com
   # Datadog 各地区端点（us5/us3/eu1/ap1，含 datadoghq.com/.eu）
   - DOMAIN-KEYWORD,datadog
-  # Sentry 通配兜底
-  - DOMAIN-KEYWORD,sentry
   # 反欺诈检测
   - DOMAIN-KEYWORD,sift
   # 遥测分析
   - DOMAIN,api.segment.io
+
+  # === NTP 时间与时区同步（防止 Claude Code UDP 校时暴露本地时区） ===
+  # 通用公共 NTP 池（含 datadog.pool.ntp.org；需配合开启节点 UDP 转发）
+  - DOMAIN-SUFFIX,pool.ntp.org
+  - DOMAIN,time.cloudflare.com
+  - DOMAIN,time.google.com
+  - DOMAIN,time.apple.com
+  - DOMAIN,time.windows.com
 
   # === 客服 / 订阅 / 第三方 widget ===
   # iOS App 订阅/内购状态验证
@@ -80,13 +89,14 @@ payload:
   # Fathom 访问统计（含 CDN）
   - DOMAIN-SUFFIX,usefathom.com
 
-  # === IP 兜底 ===
-  # Anthropic 自有 IPv4 段，域名规则漏配时的最后防线
+  # === IP & ASN 兜底（DoH / ECH 加密 SNI 时的最后防线） ===
+  # Anthropic 自有 IPv4 段，覆盖 160.79.104.0 ~ 160.79.111.255
   - IP-CIDR,160.79.104.0/21,no-resolve
   # Anthropic, PBC (AP-2440) 注册的整个 /16，取代原 153.61.208.0/20 + 153.61.224.0/22
   - IP-CIDR,153.61.0.0/16,no-resolve
   # AS60808 宣告段：不支持 IP-ASN 的客户端（iOS sing-box）靠这条兜底
   - IP-CIDR,209.249.57.0/24,no-resolve
+  # Anthropic IPv6 段
   - IP-CIDR6,2607:6bc0::/32,no-resolve
   # Anthropic 全量 ASNs (AS399358 / AS60808 / AS401551 / AS400243 / AS4167)
   - IP-ASN,399358,no-resolve
