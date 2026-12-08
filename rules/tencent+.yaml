@@ -59,5 +59,7 @@ payload:
   # 注意：client 不支持 IP-ASN 时（iOS sing-box）需依赖上面的 IP-CIDR
   - IP-ASN,132203,no-resolve
   - IP-ASN,45090,no-resolve
-  # AS132591 为腾讯跨境调度，加此条会把部分海外服务一并直连；确认需要时再启用
+  # AS132591 为腾讯跨境调度（Tencent AS num for global network），暂无启用需求。
+  # 启用后会把该 ASN 下的部分海外服务一并直连，影响现有分流策略，
+  # 如确需覆盖跨境节点，先核对实际流量再取消注释。
   # - IP-ASN,132591,no-resolve
