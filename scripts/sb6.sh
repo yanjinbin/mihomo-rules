@@ -94,7 +94,9 @@ the state directory; an install rewrites them.
 Prefers IPv6 for DNS resolution, outbound domains and client links, with IPv4 fallback.
 Clients must have IPv6 connectivity to use the generated IPv6 server address.
 
-Always installs the latest stable sing-box release; re-running upgrades it.
+Installs the latest stable sing-box release when reachable. On Alpine, the
+signed repository package, possibly older, is used when GitHub downloads fail.
+Re-running upgrades it whenever the release download succeeds.
 REALITY, AnyTLS, Hysteria2 and TUIC all use $SNI as the SNI.
 Override it per host: sudo SNI=www.example.com sh sb6.sh
 AnyTLS, Hysteria2 and TUIC use a self-signed certificate; clients skip verification.
@@ -132,6 +134,7 @@ esac
 
 DISTRO=unknown
 if [ -r /etc/os-release ]; then
+  # shellcheck source=/dev/null
   DISTRO=$(. /etc/os-release && printf '%s' "${ID:-unknown}")
 fi
 case "$DISTRO" in
@@ -230,8 +233,10 @@ install_tarball() {
   label=$2
   tmp=$(mktemp -d "$BASE_DIR/dl.XXXXXX") || return 1
   log "downloading sing-box ($label)"
-  if ! curl -fsSL --retry 3 --connect-timeout 15 -o "$tmp/sb.tar.gz" "$tarball_url" 2>/dev/null; then
+  if ! download_error=$(curl -fsSL --retry 3 --connect-timeout 15 --max-time 120 \
+      -o "$tmp/sb.tar.gz" "$tarball_url" 2>&1); then
     warn "download failed: $tarball_url"
+    [ -z "$download_error" ] || warn "$download_error"
     rm -rf "$tmp"
     return 1
   fi
@@ -258,6 +263,58 @@ install_tarball() {
   return 0
 }
 
+# Alpine's repository is often reachable when GitHub release assets are not.
+# Extracting the signed package gives us the same isolated binary without
+# keeping a second package-managed copy under /usr/bin.
+install_alpine_package() {
+  [ "$DISTRO_FAMILY" = alpine ] || return 1
+  command -v apk >/dev/null 2>&1 || return 1
+
+  tmp=$(mktemp -d "$BASE_DIR/apk.XXXXXX") || return 1
+  log "trying signed Alpine package fallback"
+  if ! apk fetch --no-cache -o "$tmp" sing-box >/dev/null 2>&1; then
+    warn "could not download sing-box from the Alpine repositories"
+    rm -rf "$tmp"
+    return 1
+  fi
+
+  package=$(find "$tmp" -type f -name 'sing-box-*.apk' | head -n 1)
+  if [ -z "$package" ]; then
+    warn "no sing-box package was downloaded"
+    rm -rf "$tmp"
+    return 1
+  fi
+  if ! apk verify "$package" >/dev/null 2>&1; then
+    warn "Alpine package signature verification failed"
+    rm -rf "$tmp"
+    return 1
+  fi
+  if ! tar -xzf "$package" -C "$tmp" 2>/dev/null; then
+    warn "could not extract the Alpine sing-box package"
+    rm -rf "$tmp"
+    return 1
+  fi
+
+  candidate="$tmp/usr/bin/sing-box"
+  if [ ! -f "$candidate" ]; then
+    warn "no sing-box binary in the Alpine package"
+    rm -rf "$tmp"
+    return 1
+  fi
+  chmod +x "$candidate"
+  if ! runerr=$("$candidate" version 2>&1 >/dev/null); then
+    warn "Alpine package binary does not run on this system: $runerr"
+    rm -rf "$tmp"
+    return 1
+  fi
+
+  package_version=$("$candidate" version 2>/dev/null | awk '/^sing-box version/{print $3}') || package_version=""
+  install -m 0755 "$candidate" "$BIN_PATH"
+  rm -rf "$tmp"
+  ok "installed $BIN_PATH (Alpine package ${package_version:-unknown})"
+  return 0
+}
+
 fetch_binary() {
   ARCH=$(detect_arch)
   BASE="https://github.com/SagerNet/sing-box/releases/download/v${SING_BOX_VERSION}"
@@ -277,6 +334,7 @@ fetch_binary() {
     fi
   done
 
+  install_alpine_package && return 0
   die "could not obtain a working sing-box binary for $ARCH"
 }
 
@@ -295,12 +353,12 @@ resolve_version() {
   log "resolving latest sing-box release"
   # The redirect from /releases/latest is the cheapest lookup; the API is the
   # fallback for networks or edges that drop the HEAD request.
-  LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' --retry 3 --connect-timeout 15 \
+  LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' --retry 3 --connect-timeout 15 --max-time 30 \
     https://github.com/SagerNet/sing-box/releases/latest 2>/dev/null) || LATEST_URL=""
   SING_BOX_VERSION=${LATEST_URL##*/v}
   case "$SING_BOX_VERSION" in
     ''|*[!0-9.]*)
-      LATEST_JSON=$(curl -fsSL --retry 3 --connect-timeout 15 \
+      LATEST_JSON=$(curl -fsSL --retry 3 --connect-timeout 15 --max-time 30 \
         https://api.github.com/repos/SagerNet/sing-box/releases/latest 2>/dev/null) || LATEST_JSON=""
       SING_BOX_VERSION=$(printf '%s' "$LATEST_JSON" |
         sed -n 's/.*"tag_name": *"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)
@@ -322,9 +380,12 @@ ensure_binary() {
   fi
 
   if ! resolve_version; then
-    [ -x "$BIN_PATH" ] || die "could not resolve the latest sing-box release (GitHub unreachable?). Pin SING_BOX_VERSION, or set SING_BOX_MIRROR=<prefix> / SING_BOX_URL=<tarball>"
-    warn "could not resolve the latest sing-box release; keeping the installed binary"
-    return 0
+    if [ -x "$BIN_PATH" ]; then
+      warn "could not resolve the latest sing-box release; keeping the installed binary"
+      return 0
+    fi
+    install_alpine_package && return 0
+    die "could not resolve the latest sing-box release (GitHub unreachable?). Pin SING_BOX_VERSION, or set SING_BOX_MIRROR=<prefix> / SING_BOX_URL=<tarball>"
   fi
   if [ -x "$BIN_PATH" ]; then
     CURRENT=$("$BIN_PATH" version 2>/dev/null | awk '/^sing-box version/{print $3}') || CURRENT=""
@@ -557,6 +618,7 @@ check_reality_dest() {
 # that builds when a fast download outruns the client, leaving data in flight alone.
 # 1 MiB keeps the socket sending while a CPU quota has sing-box paused.
 # The values come from cat because the kernel returns EOF to byte-wise shell reads.
+# shellcheck disable=SC2016
 TUNE_COMMAND='for f in /proc/sys/net/ipv4/tcp_rmem /proc/sys/net/ipv4/tcp_wmem; do set -- $(cat "$f" 2>/dev/null); [ "$#" -eq 3 ] && [ "$3" -gt '"$TCP_BUFFER_MAX"' ] && { echo "$1 $2 '"$TCP_BUFFER_MAX"'" > "$f"; } 2>/dev/null; done; { echo 1048576 > /proc/sys/net/ipv4/tcp_notsent_lowat; } 2>/dev/null; :'
 
 rotate_logs() {
@@ -758,9 +820,9 @@ verify_listening() {
     proto=${p#*/}
     if command -v ss >/dev/null 2>&1; then
       if [ "$proto" = tcp ]; then ss_flags=-lnt; else ss_flags=-lnu; fi
-      ss "$ss_flags" 2>/dev/null | grep -qE "[:.]$port[[:space:]]" || failed=1
+      ss "$ss_flags" 2>/dev/null | grep -qE "[:.]${port}[[:space:]]" || failed=1
     elif command -v netstat >/dev/null 2>&1; then
-      netstat -an 2>/dev/null | grep -qE "^$proto.*[:.]$port[[:space:]]" || failed=1
+      netstat -an 2>/dev/null | grep -qE "^$proto.*[:.]${port}[[:space:]]" || failed=1
     elif command -v lsof >/dev/null 2>&1; then
       if [ "$proto" = tcp ]; then
         lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 || failed=1
@@ -1348,7 +1410,9 @@ CONFIG
 
 write_client_file() {
   client_file="$BASE_DIR/$1"
-  touch "$client_file" && chmod 600 "$client_file" || die "could not create $client_file"
+  if ! touch "$client_file" || ! chmod 600 "$client_file"; then
+    die "could not create $client_file"
+  fi
   "$2" > "$client_file" || die "could not write $client_file"
 }
 
