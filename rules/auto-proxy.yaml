@@ -1,9 +1,9 @@
 # NAME: auto-proxy
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-11-29
-# DOMAIN-SUFFIX: 29
-# TOTAL: 29
+# UPDATED: 2026-12-09
+# DOMAIN-SUFFIX: 30
+# TOTAL: 30
 #
 # 需要走代理、又不属于某个特定服务的零散域名。
 
@@ -32,6 +32,7 @@ payload:
 
   # other services
   - DOMAIN-SUFFIX,28.al
+  - DOMAIN-SUFFIX,workbuddy.ai
 
   # Community and VPS services
   - DOMAIN-SUFFIX,sb.sb
