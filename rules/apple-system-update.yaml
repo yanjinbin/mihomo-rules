@@ -3,7 +3,8 @@
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
 # UPDATED: 2026-12-09
 # DOMAIN: 8
-# TOTAL: 8
+# DOMAIN-SUFFIX: 2
+# TOTAL: 10
 #
 # Apple 系统更新（iOS / iPadOS / macOS / watchOS / tvOS / HomePod）下载通道。
 # 应用商店与其余 Apple 服务不在此列：App Store 走 applestore+，其余由
@@ -14,17 +15,18 @@
 # 排在 GEOSITE,apple 之前，否则永远匹配不到。
 
 payload:
-  # ── OTA 清单与资产元数据 ──
-  # gdmf.apple.com 是 iOS 16+ / macOS 13+ 的软件更新元数据服务，
-  # swdist 是恢复镜像分发，mesu / swscan 为旧版 Software Update 目录服务。
-  - DOMAIN,gdmf.apple.com
+  # iOS / iPadOS / watchOS / tvOS OTA 更新目录与资产
   - DOMAIN,mesu.apple.com
+  - DOMAIN,gdmf.apple.com
+  - DOMAIN,gdmf-ados.apple.com
+  - DOMAIN-SUFFIX,updates.cdn-apple.com
+  - DOMAIN-SUFFIX,updates-http.cdn-apple.com
+
+  # macOS 软件更新目录与安装包分发
   - DOMAIN,swscan.apple.com
   - DOMAIN,swdist.apple.com
   - DOMAIN,swcdn.apple.com
-  - DOMAIN,xp.apple.com
 
-  # ── 更新内容分发 ──
-  # 系统更新包 CDN 与恢复镜像。
-  - DOMAIN,updates.cdn-apple.com
-  - DOMAIN,updates-http.cdn-apple.com
+  # 传统/部分固件与安装包分发（如遇 App Store 图标/个别组件异常可按需注释）
+  - DOMAIN,appldnld.apple.com
+  - DOMAIN,ns.itunes.apple.com
