@@ -1,0 +1,23 @@
+# NAME: apple+
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-12-09
+# DOMAIN-SUFFIX: 4
+# TOTAL: 4
+#
+# 走美国出口的 Apple 相关域名，外加 F1 赛事服务。
+#
+# F1 TV 按出口地区判定可看性：从香港等地区进入会提示「地区不支持」。
+# 本规则集在模板里指向 🇺🇸 美西-USL1，让 App Store 与 F1 TV 都从美国出口。
+# 其余 Apple 服务不在此列：系统更新走 apple-system-update，APNs 与 iCloud
+# 走 apns 与 GEOSITE,apple，各自落在 🍏 Apple服务。
+
+payload:
+  # ── App Store 网页入口 ──
+  - DOMAIN-SUFFIX,apps.apple.com
+
+  # ── F1 赛事 ──
+  # formula1.com / f1.com 为官网与赛事信息，f1tv.com 为直播服务。
+  - DOMAIN-SUFFIX,formula1.com
+  - DOMAIN-SUFFIX,f1.com
+  - DOMAIN-SUFFIX,f1tv.com
