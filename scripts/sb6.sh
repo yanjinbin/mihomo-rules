@@ -1,80 +1,13 @@
 #!/bin/sh
-#
-# sb6.sh - sing-box server bootstrap for Alpine and Debian/Ubuntu VPS hosts.
-#
-# Installs sing-box and six inbounds:
-#
-#   60001/tcp  VLESS + REALITY (XTLS-Vision)
-#   60002/udp  Hysteria2
-#   60003/udp  TUIC v5
-#   60004/tcp  Snell v5
-#   60005/tcp  Snell v6
-#   60006/tcp  AnyTLS
-#
-# Usage:
-#   # install, or re-run to upgrade and keep the saved credentials
-#   curl -fsSL <raw URL> -o sb6.sh && sudo SNI=www.example.com sh sb6.sh
-#   sudo sh sb6.sh --show           # print the share links
-#   sudo sh sb6.sh --client-config  # rewrite Clash, sing-box and Egern configs
-#   sudo sh sb6.sh --uninstall      # stop and remove what this script created
-#
-# Environment:
-#   SNI                REALITY camouflage host; also the certificate name for
-#                      AnyTLS, Hysteria2 and TUIC (default www.tencentcloud.com)
-#   REALITY_DEST_PORT  port REALITY forwards the handshake to on $SNI (default 443)
-#   SING_BOX_VERSION   pin a release such as 1.14.7 instead of resolving latest
-#   SING_BOX_MIRROR    prefix for the release URL when github.com is blocked,
-#                      e.g. https://ghproxy.net/
-#   SING_BOX_URL       direct tar.gz URL; skips version resolution
-#   SING_BOX_HOME      state directory (default /root/sing-box)
-#
-# When github.com is unreachable, pin and/or mirror, or hand over the archive:
-#
-#   sudo SING_BOX_VERSION=1.14.7 SING_BOX_MIRROR=https://ghproxy.net/ sh sb6.sh
-#   sudo SING_BOX_URL=https://host/sing-box-1.14.7-linux-amd64-musl.tar.gz sh sb6.sh
-#
-# Behaviour:
-#   * REALITY needs $SNI to resolve on this server and to answer with TLS 1.3 and
-#     HTTP/2. AnyTLS, Hysteria2 and TUIC share one self-signed certificate, so
-#     their clients skip verification; SNI only shapes their ClientHello.
-#   * Re-running keeps the UUID, REALITY key pair, Hysteria2 password and Snell
-#     PSK, and generates only a missing AnyTLS password. Changing SNI or a
-#     credential invalidates the affected client links.
-#   * Root is required for every mode: the configuration is mode 0600 under
-#     $SING_BOX_HOME, which also holds the binary, REALITY public key, logs and
-#     pid files.
-#   * The script does not verify the authenticity of a mirror or SING_BOX_URL
-#     archive; it runs the binary as root.
-#
-# Vendored from https://github.com/ska196/sing-box/blob/main/sb6.sh
-# Upstream commit ce35af653043a99512d03ca77bf591b38db398c8 (2026-12-02).
-#
-# Local changes:
-#   * An AnyTLS inbound is added on 60006/tcp, next to the upstream five.
-#     AnyTLS requires sing-box 1.12 or newer; the latest release is installed.
-#   * SNI and REALITY_DEST_PORT come from the environment, so the REALITY
-#     camouflage target can be chosen per host instead of editing the file.
-#   * The REALITY handshake port follows REALITY_DEST_PORT; upstream wrote a
-#     fixed 443 that disagreed with its own destination check.
-#   * SNI is validated before any configuration or certificate is written.
-#   * Version resolution falls back to the GitHub API, and downloads can be
-#     pinned, mirrored or passed as a direct URL for blocked networks.
 
 set -eu
 
-SING_BOX_VERSION="${SING_BOX_VERSION:-}"
-# Optional prefix applied to the GitHub release URL, for hosts that cannot reach
-# github.com directly (for example https://ghproxy.net/).
-SING_BOX_MIRROR="${SING_BOX_MIRROR:-}"
-# Optional direct URL to a sing-box tar.gz; skips version resolution entirely.
-SING_BOX_URL="${SING_BOX_URL:-}"
+SING_BOX_VERSION=""
 SERVICE_NAME=sing-box
 
 VLESS_PORT=60001
 HY2_PORT=60002
 TUIC_PORT=60003
-SNELL_PORT=60004
-SNELL_V6_PORT=60005
 ANYTLS_PORT=60006
 
 VLESS_UUID=""
@@ -82,7 +15,6 @@ REALITY_PRIVATE=""
 REALITY_PUBLIC=""
 REALITY_SHORT_ID=""
 HY2_PASSWORD=""
-SNELL_PSK=""
 ANYTLS_PASSWORD=""
 
 SNI="${SNI:-www.tencentcloud.com}"
@@ -137,12 +69,10 @@ usage() {
   cat << 'USAGE'
 IPv6-first sing-box installer for Alpine Linux and Debian/Ubuntu.
 
-Installs sing-box and starts six inbounds with random credentials:
+Installs sing-box and starts four inbounds with random credentials:
   * VLESS + REALITY (XTLS-Vision)  on 60001/tcp
   * Hysteria2                      on 60002/udp
   * TUIC v5                        on 60003/udp
-  * Snell v5 (v4 compatible)       on 60004/tcp
-  * Snell v6                       on 60005/tcp
   * AnyTLS                         on 60006/tcp
 
 Usage:
@@ -152,15 +82,6 @@ Usage:
                         write Clash, sing-box and Egern client configs
   ./sb6.sh --uninstall  stop and remove everything this script created
 
-Environment:
-  SNI                 REALITY camouflage host; also the certificate name for
-                      AnyTLS, Hysteria2 and TUIC (default www.tencentcloud.com)
-  REALITY_DEST_PORT   port REALITY forwards the handshake to on $SNI (default 443)
-  SING_BOX_VERSION    pin a release such as 1.14.7 instead of the latest
-  SING_BOX_MIRROR     prefix for the release URL when github.com is blocked,
-                      e.g. https://ghproxy.net/
-  SING_BOX_URL        direct tar.gz URL; skips version resolution
-
 Client configs send China and LAN traffic direct and everything else through
 the proxy, with 223.5.5.5 as DNS. They contain credentials and are written to
 the state directory; an install rewrites them.
@@ -168,14 +89,9 @@ the state directory; an install rewrites them.
 Prefers IPv6 for DNS resolution, outbound domains and client links, with IPv4 fallback.
 Clients must have IPv6 connectivity to use the generated IPv6 server address.
 
-Installs the latest stable sing-box release unless SING_BOX_VERSION pins one;
-re-running upgrades it. REALITY, AnyTLS, Hysteria2 and TUIC share one SNI, taken
-from $SNI. REALITY forwards the handshake to $SNI:$REALITY_DEST_PORT, so that
-host must answer with TLS 1.3 and HTTP/2. Set it for this host instead of
-editing the file:
-
-  sudo SNI=www.example.com sh sb6.sh
-
+Always installs the latest stable sing-box release; re-running upgrades it.
+REALITY, AnyTLS, Hysteria2 and TUIC all use $SNI as the SNI.
+Override it per host: sudo SNI=www.example.com sh sb6.sh
 AnyTLS, Hysteria2 and TUIC use a self-signed certificate; clients skip verification.
 Re-running keeps the existing credentials; --uninstall removes them.
 
@@ -197,36 +113,6 @@ case "${1:-}" in
   -h|--help)            usage; exit 0 ;;
   *) die "unknown option: $1 (try --show, --client-config or --uninstall)" ;;
 esac
-
-# REALITY replays the client handshake against $SNI:$REALITY_DEST_PORT, so a
-# malformed value fails at runtime with a TLS error instead of here. Reject
-# schemes, ports, paths and IPs: the SNI must be the bare host name of a real
-# TLS 1.3 + HTTP/2 site.
-validate_sni() {
-  case "$SNI" in
-    ''|*[!A-Za-z0-9.-]*) die "SNI must be a bare host name such as www.example.com (got: '$SNI')" ;;
-    *.*) ;;
-    *) die "SNI must contain a dot, such as www.example.com (got: '$SNI')" ;;
-  esac
-  case "$SNI" in
-    .*|*.|*..*) die "SNI must be a bare host name such as www.example.com (got: '$SNI')" ;;
-  esac
-}
-
-validate_dest_port() {
-  case "$REALITY_DEST_PORT" in
-    ''|*[!0-9]*) die "REALITY_DEST_PORT must be a number (got: '$REALITY_DEST_PORT')" ;;
-  esac
-  if [ "$REALITY_DEST_PORT" -lt 1 ] || [ "$REALITY_DEST_PORT" -gt 65535 ]; then
-    die "REALITY_DEST_PORT must be between 1 and 65535 (got: $REALITY_DEST_PORT)"
-  fi
-}
-
-# Check bad input before the root prompt, so a typo does not cost a sudo round trip.
-if [ "$MODE" = install ]; then
-  validate_sni
-  validate_dest_port
-fi
 
 case "$MODE" in
   show|client-config) ;;
@@ -315,57 +201,11 @@ detect_arch() {
   esac
 }
 
-# Mirrors accept a full GitHub URL after the prefix, e.g.
-# https://ghproxy.net/https://github.com/.../sing-box-1.14.7-linux-amd64.tar.gz
-release_url() {
-  if [ -n "$SING_BOX_MIRROR" ]; then
-    printf '%s%s' "${SING_BOX_MIRROR%/}/" "$1"
-  else
-    printf '%s' "$1"
-  fi
-}
-
-# Downloads one archive, verifies that its binary runs, and installs it. Any
-# platform-specific detail lives in the caller; this only cares that a runnable
-# sing-box ends up at $BIN_PATH.
-install_tarball() {
-  tarball_url=$1
-  label=$2
-  tmp=$(mktemp -d "$BASE_DIR/dl.XXXXXX") || return 1
-  log "downloading sing-box ($label)"
-  if ! curl -fsSL --retry 3 --connect-timeout 15 -o "$tmp/sb.tar.gz" "$tarball_url" 2>/dev/null; then
-    warn "download failed: $tarball_url"
-    rm -rf "$tmp"
-    return 1
-  fi
-  if ! tar -xzf "$tmp/sb.tar.gz" -C "$tmp" 2>/dev/null; then
-    warn "could not extract the $label archive"
-    rm -rf "$tmp"
-    return 1
-  fi
-  candidate=$(find "$tmp" -type f -name sing-box | head -n 1)
-  if [ -z "$candidate" ]; then
-    warn "no sing-box binary in the $label archive"
-    rm -rf "$tmp"
-    return 1
-  fi
-  chmod +x "$candidate"
-  if ! runerr=$("$candidate" version 2>&1 >/dev/null); then
-    warn "$label binary does not run on this system: $runerr"
-    rm -rf "$tmp"
-    return 1
-  fi
-  installed=$("$candidate" version 2>/dev/null | awk '/^sing-box version/{print $3}')
-  install -m 0755 "$candidate" "$BIN_PATH"
-  rm -rf "$tmp"
-  ok "installed $BIN_PATH (${installed:-unknown}, $label)"
-  return 0
-}
-
 fetch_binary() {
   ARCH=$(detect_arch)
   BASE="https://github.com/SagerNet/sing-box/releases/download/v${SING_BOX_VERSION}"
   install -d -m 0755 "$BASE_DIR"
+  TMP=$(mktemp -d "$BASE_DIR/dl.XXXXXX")
 
   if [ "$DISTRO_FAMILY" = alpine ]; then
     CANDIDATES="$ARCH-musl $ARCH"
@@ -374,42 +214,37 @@ fetch_binary() {
   fi
 
   for variant in $CANDIDATES; do
-    URL=$(release_url "$BASE/sing-box-${SING_BOX_VERSION}-linux-${variant}.tar.gz")
-    if install_tarball "$URL" "$variant"; then
+    URL="$BASE/sing-box-${SING_BOX_VERSION}-linux-${variant}.tar.gz"
+    log "downloading sing-box $SING_BOX_VERSION ($variant)"
+    if ! curl -fsSL --retry 3 --connect-timeout 15 -o "$TMP/sb.tar.gz" "$URL" 2>/dev/null; then
+      warn "no release asset for $variant"
+      continue
+    fi
+    if ! tar -xzf "$TMP/sb.tar.gz" -C "$TMP" 2>/dev/null; then
+      warn "could not extract $variant archive"
+      continue
+    fi
+    CANDIDATE=$(find "$TMP" -type f -name sing-box | head -n 1)
+    [ -n "$CANDIDATE" ] || { warn "no binary in $variant archive"; continue; }
+    chmod +x "$CANDIDATE"
+    if RUNERR=$("$CANDIDATE" version 2>&1 >/dev/null); then
+      install -m 0755 "$CANDIDATE" "$BIN_PATH"
+      rm -rf "$TMP"
+      ok "installed $BIN_PATH ($variant)"
       return 0
     fi
+    warn "$variant binary does not run on this system: $RUNERR"
   done
 
+  rm -rf "$TMP"
   die "could not obtain a working sing-box binary for $ARCH"
 }
 
 resolve_version() {
-  case "$SING_BOX_VERSION" in
-    '') ;;
-    v*) SING_BOX_VERSION=${SING_BOX_VERSION#v} ;;
-  esac
-  if [ -n "$SING_BOX_VERSION" ]; then
-    case "$SING_BOX_VERSION" in
-      *[!0-9.]*) die "SING_BOX_VERSION must look like 1.14.7 or v1.14.7 (got: '$SING_BOX_VERSION')" ;;
-    esac
-    log "using pinned sing-box $SING_BOX_VERSION"
-    return 0
-  fi
-
   log "resolving latest sing-box release"
-  # The redirect from /releases/latest is the cheapest lookup; the API is the
-  # fallback for networks or edges that drop the HEAD request.
   LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' --retry 3 --connect-timeout 15 \
     https://github.com/SagerNet/sing-box/releases/latest 2>/dev/null) || LATEST_URL=""
   SING_BOX_VERSION=${LATEST_URL##*/v}
-  case "$SING_BOX_VERSION" in
-    ''|*[!0-9.]*)
-      LATEST_JSON=$(curl -fsSL --retry 3 --connect-timeout 15 \
-        https://api.github.com/repos/SagerNet/sing-box/releases/latest 2>/dev/null) || LATEST_JSON=""
-      SING_BOX_VERSION=$(printf '%s' "$LATEST_JSON" |
-        sed -n 's/.*"tag_name": *"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)
-      ;;
-  esac
   case "$SING_BOX_VERSION" in
     ''|*[!0-9.]*) SING_BOX_VERSION=""; return 1 ;;
   esac
@@ -417,20 +252,10 @@ resolve_version() {
 }
 
 ensure_binary() {
-  install -d -m 0755 "$BASE_DIR"
-
-  if [ -n "$SING_BOX_URL" ]; then
-    install_tarball "$SING_BOX_URL" "SING_BOX_URL" ||
-      die "could not install sing-box from SING_BOX_URL: $SING_BOX_URL"
-    return 0
-  fi
-
   if ! resolve_version; then
-    if [ -x "$BIN_PATH" ]; then
-      warn "could not resolve the latest sing-box release; keeping the installed binary"
-      return 0
-    fi
-    die "could not resolve the latest sing-box release (GitHub unreachable?). Pin SING_BOX_VERSION=1.14.7, or set SING_BOX_MIRROR=<prefix> / SING_BOX_URL=<tarball>"
+    [ -x "$BIN_PATH" ] || die "could not resolve the latest sing-box release"
+    warn "could not resolve the latest sing-box release; keeping the installed binary"
+    return 0
   fi
   if [ -x "$BIN_PATH" ]; then
     CURRENT=$("$BIN_PATH" version 2>/dev/null | awk '/^sing-box version/{print $3}') || CURRENT=""
@@ -449,63 +274,38 @@ ensure_dirs() {
 }
 
 # Clients keep working after a re-run because the saved credentials are written back.
-# The UUID is shared by the VLESS and TUIC users, as upstream did. Pieces that an
-# older configuration did not have (REALITY key pair, AnyTLS password) are
-# generated on their own, so adding a protocol never rotates the rest.
 reuse_credentials() {
-  [ -s "$CONF_FILE" ] || return 1
+  [ -s "$CONF_FILE" ] && [ -s "$REALITY_PUBLIC_FILE" ] || return 1
   saved_settings=$(jq -er '
-    ([ (.inbounds[] | select(.type == "vless") | .users[0].uuid),
-       (.inbounds[] | select(.type == "tuic") | .users[0].uuid) ]
-     | map(select(. != null)) | first) as $uuid |
+    (.inbounds[] | select(.type == "vless")) as $vless |
     (.inbounds[] | select(.type == "hysteria2")) as $hy2 |
-    (.inbounds[] | select(.type == "snell" and .version == 5)) as $snell |
-    [$uuid, $hy2.users[0].password, $snell.psk] |
+    (.inbounds[] | select(.type == "anytls")) as $anytls |
+    [$vless.users[0].uuid, $vless.tls.reality.private_key,
+     $vless.tls.reality.short_id[0], $hy2.users[0].password, $anytls.users[0].password] |
     if all(.[]; type == "string" and length > 0) then @tsv
     else error("missing saved credentials") end
   ' "$CONF_FILE" 2>/dev/null) || return 1
-  IFS="$(printf '\t')" read -r VLESS_UUID HY2_PASSWORD SNELL_PSK << SAVED
+  IFS="$(printf '\t')" read -r VLESS_UUID REALITY_PRIVATE REALITY_SHORT_ID HY2_PASSWORD ANYTLS_PASSWORD << SAVED
 $saved_settings
 SAVED
-
-  reality_private=$(jq -r '(.inbounds[] | select(.type == "vless") | .tls.reality.private_key) // empty' "$CONF_FILE" 2>/dev/null) || reality_private=""
-  reality_short=$(jq -r '(.inbounds[] | select(.type == "vless") | .tls.reality.short_id[0]) // empty' "$CONF_FILE" 2>/dev/null) || reality_short=""
-  if [ -n "$reality_private" ] && [ -n "$reality_short" ] && [ -s "$REALITY_PUBLIC_FILE" ]; then
-    REALITY_PRIVATE=$reality_private
-    REALITY_SHORT_ID=$reality_short
-    REALITY_PUBLIC=$(cat "$REALITY_PUBLIC_FILE")
-  fi
-  ANYTLS_PASSWORD=$(jq -r '(.inbounds[] | select(.type == "anytls") | .users[0].password) // empty' "$CONF_FILE" 2>/dev/null) || ANYTLS_PASSWORD=""
+  REALITY_PUBLIC=$(cat "$REALITY_PUBLIC_FILE")
 }
 
 generate_credentials() {
   if reuse_credentials; then
     ok "keeping existing credentials"
-  else
-    [ ! -s "$CONF_FILE" ] || warn "could not read the existing credentials; clients must be updated"
-    log "generating fresh credentials"
-    VLESS_UUID=$("$BIN_PATH" generate uuid) || die "could not generate VLESS UUID"
-    HY2_PASSWORD=$(openssl rand -hex 16) || die "could not generate Hysteria2 password"
-    SNELL_PSK=$(openssl rand -hex 32) || die "could not generate Snell key"
-    REALITY_PRIVATE=""
-    REALITY_PUBLIC=""
-    REALITY_SHORT_ID=""
-    ANYTLS_PASSWORD=""
+    return 0
   fi
-
-  if [ -z "$REALITY_PRIVATE" ] || [ -z "$REALITY_PUBLIC" ] || [ -z "$REALITY_SHORT_ID" ]; then
-    log "generating REALITY key pair"
-    reality_keypair=$("$BIN_PATH" generate reality-keypair) || die "could not generate REALITY key pair"
-    REALITY_PRIVATE=$(printf '%s\n' "$reality_keypair" | awk '/^PrivateKey:/{print $2}')
-    REALITY_PUBLIC=$(printf '%s\n' "$reality_keypair" | awk '/^PublicKey:/{print $2}')
-    [ -n "$REALITY_PRIVATE" ] && [ -n "$REALITY_PUBLIC" ] || die "invalid generated credentials"
-    REALITY_SHORT_ID=$(openssl rand -hex 8) || die "could not generate REALITY short ID"
-  fi
-
-  if [ -z "$ANYTLS_PASSWORD" ]; then
-    log "generating AnyTLS password"
-    ANYTLS_PASSWORD=$(openssl rand -hex 16) || die "could not generate AnyTLS password"
-  fi
+  [ ! -s "$CONF_FILE" ] || warn "could not read the existing credentials; clients must be updated"
+  log "generating fresh credentials"
+  VLESS_UUID=$("$BIN_PATH" generate uuid) || die "could not generate VLESS UUID"
+  reality_keypair=$("$BIN_PATH" generate reality-keypair) || die "could not generate REALITY key pair"
+  REALITY_PRIVATE=$(printf '%s\n' "$reality_keypair" | awk '/^PrivateKey:/{print $2}')
+  REALITY_PUBLIC=$(printf '%s\n' "$reality_keypair" | awk '/^PublicKey:/{print $2}')
+  [ -n "$VLESS_UUID" ] && [ -n "$REALITY_PRIVATE" ] && [ -n "$REALITY_PUBLIC" ] || die "invalid generated credentials"
+  REALITY_SHORT_ID=$(openssl rand -hex 8) || die "could not generate REALITY short ID"
+  HY2_PASSWORD=$(openssl rand -hex 16) || die "could not generate Hysteria2 password"
+  ANYTLS_PASSWORD=$(openssl rand -hex 16) || die "could not generate AnyTLS password"
 }
 
 write_config() (
@@ -555,7 +355,7 @@ write_config() (
           "enabled": true,
           "handshake": {
             "server": "$SNI",
-            "server_port": $REALITY_DEST_PORT
+            "server_port": 443
           },
           "private_key": "$REALITY_PRIVATE",
           "short_id": [
@@ -613,23 +413,6 @@ write_config() (
       }
     },
     {
-      "type": "snell",
-      "tag": "snell-in",
-      "listen": "::",
-      "listen_port": 60004,
-      "version": 5,
-      "psk": "$SNELL_PSK"
-    },
-    {
-      "type": "snell",
-      "tag": "snell-v6-in",
-      "listen": "::",
-      "listen_port": 60005,
-      "version": 6,
-      "psk": "$SNELL_PSK",
-      "mode": "default"
-    },
-    {
       "type": "anytls",
       "tag": "anytls-in",
       "listen": "::",
@@ -671,19 +454,18 @@ load_credentials() {
   client_settings=$(jq -er '
     (.inbounds[] | select(.type == "vless")) as $vless |
     (.inbounds[] | select(.type == "hysteria2")) as $hy2 |
-    (.inbounds[] | select(.type == "snell" and .version == 5)) as $snell |
+    (.inbounds[] | select(.type == "anytls")) as $anytls |
     [$vless.users[0].uuid, $vless.tls.server_name,
-     $vless.tls.reality.short_id[0], $hy2.users[0].password, $snell.psk] |
+     $vless.tls.reality.short_id[0], $hy2.users[0].password, $anytls.users[0].password] |
     if all(.[]; type == "string" and length > 0) then @tsv
     else error("missing client settings") end
   ' "$CONF_FILE") || die "could not read credentials from $CONF_FILE"
   [ -n "$client_settings" ] || die "no client credentials found in $CONF_FILE"
-  IFS="$(printf '\t')" read -r VLESS_UUID SNI REALITY_SHORT_ID HY2_PASSWORD SNELL_PSK << SETTINGS
+  IFS="$(printf '\t')" read -r VLESS_UUID SNI REALITY_SHORT_ID HY2_PASSWORD ANYTLS_PASSWORD << SETTINGS
 $client_settings
 SETTINGS
   [ -s "$REALITY_PUBLIC_FILE" ] || die "missing $REALITY_PUBLIC_FILE; re-run sb6.sh to generate credentials"
   REALITY_PUBLIC=$(cat "$REALITY_PUBLIC_FILE")
-  ANYTLS_PASSWORD=$(jq -r '(.inbounds[] | select(.type == "anytls") | .users[0].password) // empty' "$CONF_FILE" 2>/dev/null) || ANYTLS_PASSWORD=""
 }
 
 check_reality_dest() {
@@ -902,7 +684,7 @@ start_service() {
 verify_listening() {
   sleep 2
   failed=0
-  for p in "$VLESS_PORT/tcp" "$HY2_PORT/udp" "$TUIC_PORT/udp" "$SNELL_PORT/tcp" "$SNELL_V6_PORT/tcp" "$ANYTLS_PORT/tcp"; do
+  for p in "$VLESS_PORT/tcp" "$HY2_PORT/udp" "$TUIC_PORT/udp" "$ANYTLS_PORT/tcp"; do
     port=${p%/*}
     proto=${p#*/}
     if command -v ss >/dev/null 2>&1; then
@@ -927,7 +709,7 @@ verify_listening() {
     fi
     exit 1
   fi
-  ok "listening on $VLESS_PORT/tcp, $HY2_PORT/udp, $TUIC_PORT/udp, $SNELL_PORT/tcp, $SNELL_V6_PORT/tcp and $ANYTLS_PORT/tcp"
+  ok "listening on $VLESS_PORT/tcp, $HY2_PORT/udp, $TUIC_PORT/udp and $ANYTLS_PORT/tcp"
 }
 
 public_ip() {
@@ -1004,25 +786,11 @@ show_links() {
   printf '  password    %s\n' "$HY2_PASSWORD"
   printf '  sni         %s\n' "$SNI"
 
-  print_section "Snell v5" "$SNELL_PORT/tcp"
-  printf '  snell-v5 = snell, %s, %s, psk=%s, version=4, reuse=true\n' \
-    "$SERVER" "$SNELL_PORT" "$SNELL_PSK"
-  printf '  psk         %s\n' "$SNELL_PSK"
-
-  print_section "Snell v6" "$SNELL_V6_PORT/tcp"
-  printf '  snell-v6 = snell, %s, %s, psk=%s, version=6, reuse=true\n' \
-    "$SERVER" "$SNELL_V6_PORT" "$SNELL_PSK"
-  printf '  psk         %s\n' "$SNELL_PSK"
-
-  if [ -n "$ANYTLS_PASSWORD" ]; then
-    print_section "AnyTLS" "$ANYTLS_PORT/tcp"
-    printf '  anytls://%s@%s:%s?sni=%s&insecure=1#anytls\n' \
-      "$ANYTLS_PASSWORD" "$URI_SERVER" "$ANYTLS_PORT" "$SNI"
-    printf '  password    %s\n' "$ANYTLS_PASSWORD"
-    printf '  sni         %s\n' "$SNI"
-  else
-    warn "no AnyTLS inbound in $CONF_FILE; re-run sb6.sh to add it"
-  fi
+  print_section "AnyTLS" "$ANYTLS_PORT/tcp"
+  printf '  anytls://%s@%s:%s?sni=%s&insecure=1#anytls\n' \
+    "$ANYTLS_PASSWORD" "$URI_SERVER" "$ANYTLS_PORT" "$SNI"
+  printf '  password    %s\n' "$ANYTLS_PASSWORD"
+  printf '  sni         %s\n' "$SNI"
 
   printf '\n%s========================================================%s\n\n' "$C_BOLD" "$C_RESET"
 }
@@ -1125,7 +893,7 @@ singbox_client_config() {
     {
       "type": "selector",
       "tag": "PROXY",
-      "outbounds": ["reality", "hysteria2", "tuic", "snell-v5", "snell-v6", "anytls"],
+      "outbounds": ["reality", "hysteria2", "tuic", "anytls"],
       "default": "reality"
     },
     {
@@ -1186,24 +954,6 @@ singbox_client_config() {
       }
     },
     {
-      "type": "snell",
-      "tag": "snell-v5",
-      "server": "$SERVER",
-      "server_port": $SNELL_PORT,
-      "version": 4,
-      "psk": "$SNELL_PSK",
-      "reuse": true
-    },
-    {
-      "type": "snell",
-      "tag": "snell-v6",
-      "server": "$SERVER",
-      "server_port": $SNELL_V6_PORT,
-      "version": 6,
-      "psk": "$SNELL_PSK",
-      "reuse": true
-    },
-    {
       "type": "anytls",
       "tag": "anytls",
       "server": "$SERVER",
@@ -1212,7 +962,6 @@ singbox_client_config() {
       "tls": {
         "enabled": true,
         "server_name": "$SNI",
-        "insecure": true,
         "utls": {
           "enabled": true,
           "fingerprint": "chrome"
@@ -1284,7 +1033,6 @@ singbox_client_ios() {
   singbox_client_config .
 }
 
-# mihomo has no Snell v6 client, so that node is left out.
 clash_client_common() {
   cat << CONFIG
 # Written by sb6.sh. Contains credentials, so keep this file private.
@@ -1297,7 +1045,7 @@ profile:
 geo-auto-update: true
 geo-update-interval: 168
 geox-url:
-  mmdb: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country-lite.mmdb"
+  mmdb: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country-lite.mmdb"
 dns:
   enable: true
   ipv6: true
@@ -1359,23 +1107,14 @@ proxies:
     skip-cert-verify: true
     alpn:
       - h3
-  - name: snell-v5
-    type: snell
-    server: "$SERVER"
-    port: $SNELL_PORT
-    psk: "$SNELL_PSK"
-    version: 4
-    udp: true
-    reuse: true
   - name: anytls
     type: anytls
     server: "$SERVER"
     port: $ANYTLS_PORT
     password: "$ANYTLS_PASSWORD"
-    client-fingerprint: chrome
-    udp: true
     sni: "$SNI"
     skip-cert-verify: true
+    udp: true
 proxy-groups:
   - name: PROXY
     type: select
@@ -1383,7 +1122,6 @@ proxy-groups:
       - reality
       - hysteria2
       - tuic
-      - snell-v5
       - anytls
 rules:
   - IP-CIDR,10.0.0.0/8,DIRECT
@@ -1434,7 +1172,7 @@ tun:
 CONFIG
 }
 
-# Egern has no Snell v6 client, and is only available on Apple devices.
+# Egern is only available on Apple devices.
 egern_client() {
   cat << CONFIG
 # Written by sb6.sh. Contains credentials, so keep this file private.
@@ -1490,14 +1228,6 @@ proxies:
         - h3
       sni: "$SNI"
       skip_tls_verify: true
-  - snell:
-      name: snell-v5
-      server: "$SERVER"
-      port: $SNELL_PORT
-      psk: "$SNELL_PSK"
-      version: 4
-      udp_relay: true
-      reuse: true
   - anytls:
       name: anytls
       server: "$SERVER"
@@ -1513,7 +1243,6 @@ policy_groups:
         - reality
         - hysteria2
         - tuic
-        - snell-v5
         - anytls
 rules:
   - ip_cidr:
@@ -1614,7 +1343,6 @@ uninstall() {
 
 do_install() {
   log "distribution: $DISTRO ($DISTRO_FAMILY), init: $INIT"
-  log "REALITY SNI: $SNI:$REALITY_DEST_PORT"
   if [ "$DISTRO_FAMILY" = unknown ] && [ "$INIT" = none ]; then
     warn "unrecognised platform; continuing with manual dependency handling"
   fi
@@ -1657,3 +1385,4 @@ case "$MODE" in
     ;;
   uninstall) uninstall ;;
 esac
+
