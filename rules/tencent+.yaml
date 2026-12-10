@@ -1,12 +1,12 @@
 # NAME: tencent+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-08
+# UPDATED: 2026-12-09
 # DOMAIN: 2
-# DOMAIN-SUFFIX: 15
+# DOMAIN-SUFFIX: 16
 # IP-CIDR: 12
 # IP-ASN: 2
-# TOTAL: 31
+# TOTAL: 32
 #
 # 腾讯 / 微信 / QQ 核心域名与 ASN 直连兜底。
 # 从 blackmatrix7/ios_rule_script 的 Tencent_Classical.yaml（2518 条）提炼，
@@ -18,6 +18,8 @@ payload:
   - DOMAIN-SUFFIX,qq.com
   # 企业微信：work.weixin.qq.com、wxwork 客户端、会议 voov
   - DOMAIN-SUFFIX,weixin.com
+  # 微信桥接服务
+  - DOMAIN-SUFFIX,weixinbridge.com
   # 微信支付与 QQ 钱包
   - DOMAIN-SUFFIX,tenpay.com
   # 微信内置浏览器/JS-SDK 分发，独立根域名，不被 qq.com 覆盖
