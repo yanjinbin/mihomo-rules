@@ -1,12 +1,13 @@
 # NAME: auto-reject
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-11-29
+# UPDATED: 2026-12-10
 # DOMAIN: 3
-# DOMAIN-SUFFIX: 10
+# DOMAIN-SUFFIX: 45
 # DOMAIN-KEYWORD: 5
+# DOMAIN-REGEX: 3
 # IP-CIDR: 13
-# TOTAL: 31
+# TOTAL: 69
 #
 # 自动拦截：PCDN / 广告 / 隐私 / 遥测。
 
@@ -16,7 +17,17 @@ payload:
   - DOMAIN-KEYWORD,pcdn
   - DOMAIN-SUFFIX,mcdn.bilivideo.cn
   - DOMAIN-SUFFIX,mcdn.bilivideo.com
+  - DOMAIN-SUFFIX,szbdyd.com
+  - DOMAIN-SUFFIX,jomodns.cn
   - DOMAIN-SUFFIX,mountaintoys.cn
+  - DOMAIN-REGEX,^.*(mcdn|pcdn).*\.bilivideo\.(cn|com)$
+  - DOMAIN-REGEX,^upos-.*-(mcdn|pcdn)\..*
+
+  # ===== Kuaishou PCDN / Edge CDN =====
+  # 拦截快手 PCDN 节点，避免占用上行并回退官方 CDN
+  - DOMAIN-SUFFIX,p2p.yximgs.com
+  - DOMAIN-SUFFIX,pcdn.yximgs.com
+  - DOMAIN-REGEX,^.*(pcdn|mcdn|p2p).*\.(yximgs|kwimgs)\.(com|cn)$
 
   # ===== Google Telemetry / Logging =====
   # 阻止 Google 网络错误日志 (NEL) 遥测与诊断数据上报
@@ -32,9 +43,47 @@ payload:
   # 字节网络探测 / 配置下发
   - DOMAIN-SUFFIX,dig.bdurl.net
   # 穿山甲广告包上报
+  - DOMAIN-SUFFIX,pangolin-sdk-toutiao.com
+  - DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com
+  - DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com
+  - DOMAIN-SUFFIX,pglstatp-toutiao.com
+  - DOMAIN-SUFFIX,csjplatform.com
   - DOMAIN-KEYWORD,-be-pack-sign.pglstatp-toutiao.com
 
+  # ===== vivo / iQOO 广告与营销 =====
+  - DOMAIN-SUFFIX,ads-marketing-vivofs.vivo.com.cn
+  - DOMAIN-SUFFIX,adreq.vivo.com.cn
+  - DOMAIN-SUFFIX,adlog.vivo.com.cn
+  - DOMAIN-SUFFIX,adx.vivo.com.cn
+  - DOMAIN-SUFFIX,vcardsdkservice.vivo.com.cn
+  - DOMAIN-SUFFIX,stsdk.vivo.com.cn
+  - DOMAIN-SUFFIX,zhan.vivo.com.cn
+
+  # ===== OPPO / 一加 / 真我 ColorOS 广告 =====
+  - DOMAIN-SUFFIX,ads.heytapmobi.com
+  - DOMAIN-SUFFIX,api.ads.heytapmobi.com
+  - DOMAIN-SUFFIX,adx.ads.oppomobile.com
+  - DOMAIN-SUFFIX,bdapi.ads.oppomobile.com
+  - DOMAIN-SUFFIX,ck.ads.oppomobile.com
+  - DOMAIN-SUFFIX,data.ads.oppomobile.com
+  - DOMAIN-SUFFIX,g1.ads.oppomobile.com
+
   # ===== 国内 App 广告 / 埋点 =====
+  # 腾讯优量汇 GDT
+  - DOMAIN-SUFFIX,gdt.qq.com
+  - DOMAIN-SUFFIX,e.qq.com
+  - DOMAIN-SUFFIX,mi.gdt.qq.com
+  - DOMAIN-SUFFIX,win.gdt.qq.com
+  - DOMAIN-SUFFIX,adsmind.gdtimg.com
+  # 快手广告联盟
+  - DOMAIN-SUFFIX,adukwai.com
+  - DOMAIN-SUFFIX,open.e.kuaishou.cn
+  - DOMAIN-SUFFIX,open.e.kuaishou.com
+  # 百度百青藤 / 移动联盟
+  - DOMAIN-SUFFIX,mobads.baidu.com
+  - DOMAIN-SUFFIX,mobads-logs.baidu.com
+  - DOMAIN-SUFFIX,cpro.baidustatic.com
+  - DOMAIN-SUFFIX,pos.baidu.com
   # 识货 日志上报
   - DOMAIN-SUFFIX,log.shihuocdn.cn
   # 快手信息流广告
