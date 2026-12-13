@@ -180,3 +180,18 @@ payload:
   - IP-CIDR,10.3.9.94/32,no-resolve
   # ===== 腾讯 ASN 兜底（微信/QQ 裸 IP 连接） =====
   - IP-ASN,132203,no-resolve
+
+  # ===== 自建代理服务器直连（防旁路由/主路由二次代理套娃） =====
+  - DOMAIN,us.novproxy.io
+  - IP-CIDR,145.79.143.234/32,no-resolve
+  - IP-CIDR,154.12.46.142/32,no-resolve
+  - IP-CIDR,187.7.197.58/32,no-resolve
+  - IP-CIDR,217.216.188.217/32,no-resolve
+  - IP-CIDR,45.207.152.238/32,no-resolve
+  - IP-CIDR,45.207.153.154/32,no-resolve
+  - IP-CIDR6,2001:470:fa44:8a::1/128,no-resolve
+  - IP-CIDR6,2401:b60:e0ce:129:51e6:944d:ea4b:bee5/128,no-resolve
+  - IP-CIDR6,2402:1920:fc:bc::2/128,no-resolve
+  - IP-CIDR6,2404:3881:107:1000::6440:807/128,no-resolve
+  - IP-CIDR6,2a0e:4007:6:2e:d665:5bdc:eb24:6978/128,no-resolve
+  - IP-CIDR6,2a0e:97c0:3f0:1::4a9/128,no-resolve
