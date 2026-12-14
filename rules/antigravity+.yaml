@@ -1,12 +1,12 @@
 # NAME: antigravity+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-11-29
+# UPDATED: 2026-12-13
 # DOMAIN: 4
-# DOMAIN-SUFFIX: 35
+# DOMAIN-SUFFIX: 34
 # DOMAIN-KEYWORD: 5
 # IP-CIDR: 1
-# TOTAL: 45
+# TOTAL: 44
 #
 # Antigravity / Gemini / Google AI 域名与 IP 兜底。
 # 与 gemini+.yaml 内容高度重叠，模板只引用本文件；改域名时两处同步。
@@ -42,6 +42,7 @@ payload:
   - DOMAIN,oauth2.googleapis.com
   - DOMAIN,myaccount.google.com
   - DOMAIN,account.google.com
+  - DOMAIN-SUFFIX,recaptcha.net
 
   # =====================================================
   # Google Client API
@@ -96,9 +97,6 @@ payload:
   # =====================================================
 
   - DOMAIN-SUFFIX,gstatic.com
-
-  - DOMAIN-SUFFIX,gvt1.com
-  - DOMAIN-SUFFIX,gvt2.com
 
   # =====================================================
   # NotebookLM / Colab / Developer

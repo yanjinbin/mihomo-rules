@@ -1,12 +1,12 @@
 # NAME: OpenAI+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-11-10
+# UPDATED: 2026-12-13
 # DOMAIN: 1
-# DOMAIN-SUFFIX: 20
+# DOMAIN-SUFFIX: 22
 # DOMAIN-KEYWORD: 0
 # IP-ASN: 2
-# TOTAL: 23
+# TOTAL: 25
 
 payload:
   # 核心域名
@@ -36,7 +36,9 @@ payload:
   - DOMAIN-SUFFIX,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
   - DOMAIN-SUFFIX,webpubsub.azure.com
 
-  # 遥测
+  # 遥测与特性开关
+  - DOMAIN-SUFFIX,featuregates.org
+  - DOMAIN-SUFFIX,prodregistryv2.org
   - DOMAIN-SUFFIX,o33249.ingest.sentry.io
   - DOMAIN-SUFFIX,browser-intake-datadoghq.com
 
