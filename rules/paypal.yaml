@@ -1,0 +1,87 @@
+# NAME: paypal
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-12-14
+# DOMAIN: 4
+# DOMAIN-SUFFIX: 30
+# DOMAIN-KEYWORD: 1
+# IP-CIDR: 11
+# IP-CIDR6: 1
+# IP-ASN: 3
+# TOTAL: 50
+#
+# PayPal 全量核心域名、支付生态（Braintree/Venmo/Xoom/Zettle/Hyperwallet）、风控挑战与 IP/ASN 兜底。
+
+payload:
+  # === PayPal 官方显式域名（优先匹配 & 方便面板统计） ===
+  - DOMAIN-SUFFIX,paypal.com
+  - DOMAIN-SUFFIX,paypalobjects.com
+  - DOMAIN-SUFFIX,paypal.me
+  - DOMAIN-SUFFIX,pypl.com
+  - DOMAIN-SUFFIX,paypalcorp.com
+  - DOMAIN-SUFFIX,paypalinc.com
+  - DOMAIN-SUFFIX,paypal-status.com
+  - DOMAIN-SUFFIX,paypal-communication.com
+  - DOMAIN-SUFFIX,paypal-communications.com
+  - DOMAIN-SUFFIX,paypalcredit.com
+  - DOMAIN-SUFFIX,paypalcreditcard.com
+  - DOMAIN-SUFFIX,paypalhere.com
+  - DOMAIN-SUFFIX,paypalcommunity.com
+  - DOMAIN-SUFFIX,paypal.us
+  - DOMAIN-SUFFIX,paypal.ca
+  - DOMAIN-SUFFIX,paypal.com.hk
+  - DOMAIN-SUFFIX,paypal.com.sg
+  - DOMAIN-SUFFIX,paypal.jp
+
+  # === 旗下支付生态（结账 / 汇款 / 风控共享出口） ===
+  # Braintree 支付网关（大量美区商户通过 Braintree 接入 PayPal 结账）
+  - DOMAIN-SUFFIX,braintreegateway.com
+  - DOMAIN-SUFFIX,braintree-api.com
+  - DOMAIN-SUFFIX,braintreepayments.com
+  - DOMAIN-SUFFIX,braintreeps.com
+  # Venmo / Xoom / Zettle / Hyperwallet / Bill Me Later
+  - DOMAIN-SUFFIX,venmo.com
+  - DOMAIN-SUFFIX,venmo-touch.com
+  - DOMAIN-SUFFIX,xoom.com
+  - DOMAIN-SUFFIX,zettle.com
+  - DOMAIN-SUFFIX,hyperwallet.com
+  - DOMAIN-SUFFIX,billmelater.com
+  # Simility（PayPal 旗下反欺诈引擎）
+  - DOMAIN-SUFFIX,simility.com
+
+  # === 登录风控 / 人机验证 / 3DS（出口需与主域名一致） ===
+  # PayPal 专属 Arkose Labs 挑战端点（精确匹配，避免影响 OpenAI 等其他站点的 Arkose）
+  - DOMAIN,paypal-api.arkoselabs.com
+  - DOMAIN,paypal-api.arkose.com.cn
+  # Akamai Bot Manager 风险检测（来自 PayPal 登录页 CSP）
+  - DOMAIN,ak1s.abmr.net
+  - DOMAIN,ak1.abmr.net
+  # CardinalCommerce 3D Secure 支付核验
+  - DOMAIN-SUFFIX,cardinalcommerce.com
+  # 通用验证码（暂时关闭，避免把全局 reCAPTCHA/hCaptcha 都路由到 PayPal 专用出口；注册/KYC 排查时可按需取消注释）
+  # - DOMAIN,www.recaptcha.net
+  # - DOMAIN-SUFFIX,hcaptcha.com
+
+  # === IP & ASN 兜底（DoH / ECH 加密 SNI 时的最后防线） ===
+  # AS17012 (PayPal, Inc.) BGP 宣告 IPv4 段（合并后）
+  - IP-CIDR,64.4.240.0/21,no-resolve
+  - IP-CIDR,64.4.248.0/22,no-resolve
+  - IP-CIDR,66.211.168.0/22,no-resolve
+  - IP-CIDR,91.243.72.0/23,no-resolve
+  - IP-CIDR,173.0.80.0/20,no-resolve
+  - IP-CIDR,185.177.52.0/22,no-resolve
+  - IP-CIDR,192.160.215.0/24,no-resolve
+  - IP-CIDR,198.54.216.0/23,no-resolve
+  - IP-CIDR,198.199.247.0/24,no-resolve
+  - IP-CIDR,205.189.102.0/23,no-resolve
+  # AS30393 (PayPal, Inc. / Bill Me Later) BGP 宣告 IPv4 段
+  - IP-CIDR,208.76.140.0/22,no-resolve
+  # AS17012 IPv6 段
+  - IP-CIDR6,2620:110:f000::/44,no-resolve
+  # PayPal 主 ASN / BMLPROD2 / Hyperwallet
+  - IP-ASN,17012,no-resolve
+  - IP-ASN,30393,no-resolve
+  - IP-ASN,26441,no-resolve
+
+  # === 核心域名 keyword 兜底（放最后，避免抢占显式条目的优先级） ===
+  - DOMAIN-KEYWORD,paypal
