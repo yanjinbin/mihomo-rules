@@ -1,0 +1,40 @@
+# NAME: google-account
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-12-17
+# DOMAIN: 12
+# DOMAIN-SUFFIX: 11
+# TOTAL: 23
+#
+# Google 账号登录、OAuth、地区归属、安全与支付域名。
+# 置于 GEOSITE,youtube 与 google-search 之前，指向 Antigravity专用，避免跨区漂移。
+
+payload:
+  # 登录 / 账号 / OAuth / 身份认证
+  - DOMAIN-SUFFIX,accounts.google.com
+  - DOMAIN,accounts.youtube.com
+  - DOMAIN,account.google.com
+  - DOMAIN-SUFFIX,myaccount.google.com
+  - DOMAIN,oauth2.googleapis.com
+  - DOMAIN,oauthaccountmanager.googleapis.com
+  - DOMAIN,people-pa.googleapis.com
+  - DOMAIN,id.google.com
+  - DOMAIN,ogs.google.com
+  - DOMAIN,gds.google.com
+
+  # 地区归属 / 隐私条款 / 同意页 / 账号安全
+  - DOMAIN-SUFFIX,policies.google.com
+  - DOMAIN-SUFFIX,consent.google.com
+  - DOMAIN-SUFFIX,consent.youtube.com
+  - DOMAIN,myactivity.google.com
+  - DOMAIN,passwords.google.com
+  - DOMAIN,families.google.com
+  - DOMAIN,takeout.google.com
+  - DOMAIN-SUFFIX,safety.google
+
+  # 支付 / 订阅 / Google One / Play 账单地区
+  - DOMAIN-SUFFIX,payments.google.com
+  - DOMAIN-SUFFIX,pay.google.com
+  - DOMAIN-SUFFIX,one.google.com
+  - DOMAIN-SUFFIX,play.google.com
+  - DOMAIN-SUFFIX,store.google.com
