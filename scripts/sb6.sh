@@ -568,6 +568,60 @@ write_config() (
     }
   ],
   "route": {
+    "rule_set": [
+      {
+        "tag": "geosite-openai",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/openai.srs",
+        "download_detour": "direct",
+        "update_interval": "1d"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": [
+          "geosite-openai"
+        ],
+        "action": "resolve",
+        "strategy": "ipv4_only"
+      },
+      {
+        "domain": [
+          "openai-api.arkoselabs.com"
+        ],
+        "action": "resolve",
+        "strategy": "ipv4_only"
+      },
+      {
+        "domain_suffix": [
+          "openai.com",
+          "chatgpt.com",
+          "chat.com",
+          "sora.com",
+          "oaistatic.com",
+          "oaiusercontent.com",
+          "crixet.com",
+          "client-api.arkoselabs.com",
+          "chatgpt.livekit.cloud",
+          "host.livekit.cloud",
+          "turn.livekit.cloud",
+          "openai.com.cdn.cloudflare.net",
+          "openaicom.imgix.net",
+          "openaiapi-site.azureedge.net",
+          "production-openaicom-storage.azureedge.net",
+          "openaicomproductionae4b.blob.core.windows.net",
+          "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
+          "webpubsub.azure.com",
+          "featuregates.org",
+          "prodregistryv2.org",
+          "o33249.ingest.sentry.io",
+          "browser-intake-datadoghq.com"
+        ],
+        "action": "resolve",
+        "strategy": "ipv4_only"
+      }
+    ],
     "final": "direct",
     "default_domain_resolver": {
       "server": "dns-local",
