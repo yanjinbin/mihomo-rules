@@ -91,7 +91,7 @@ Client configs send China and LAN traffic direct and everything else through
 the proxy, with 223.5.5.5 as DNS. They contain credentials and are written to
 the state directory; an install rewrites them.
 
-Prefers IPv6 for DNS resolution, outbound domains and client links, with IPv4 fallback.
+Prefers IPv6 for client links, and prefers IPv4 for server outbound DNS resolution with IPv6 fallback.
 Clients must have IPv6 connectivity to use the generated IPv6 server address.
 
 Installs the latest stable sing-box release when reachable. On Alpine, the
@@ -463,7 +463,7 @@ write_config() (
       }
     ],
     "final": "dns-local",
-    "strategy": "prefer_ipv6"
+    "strategy": "prefer_ipv4"
   },
   "inbounds": [
     {
@@ -568,64 +568,10 @@ write_config() (
     }
   ],
   "route": {
-    "rule_set": [
-      {
-        "tag": "geosite-openai",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/openai.srs",
-        "download_detour": "direct",
-        "update_interval": "1d"
-      }
-    ],
-    "rules": [
-      {
-        "rule_set": [
-          "geosite-openai"
-        ],
-        "action": "resolve",
-        "strategy": "ipv4_only"
-      },
-      {
-        "domain": [
-          "openai-api.arkoselabs.com"
-        ],
-        "action": "resolve",
-        "strategy": "ipv4_only"
-      },
-      {
-        "domain_suffix": [
-          "openai.com",
-          "chatgpt.com",
-          "chat.com",
-          "sora.com",
-          "oaistatic.com",
-          "oaiusercontent.com",
-          "crixet.com",
-          "client-api.arkoselabs.com",
-          "chatgpt.livekit.cloud",
-          "host.livekit.cloud",
-          "turn.livekit.cloud",
-          "openai.com.cdn.cloudflare.net",
-          "openaicom.imgix.net",
-          "openaiapi-site.azureedge.net",
-          "production-openaicom-storage.azureedge.net",
-          "openaicomproductionae4b.blob.core.windows.net",
-          "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
-          "webpubsub.azure.com",
-          "featuregates.org",
-          "prodregistryv2.org",
-          "o33249.ingest.sentry.io",
-          "browser-intake-datadoghq.com"
-        ],
-        "action": "resolve",
-        "strategy": "ipv4_only"
-      }
-    ],
     "final": "direct",
     "default_domain_resolver": {
       "server": "dns-local",
-      "strategy": "prefer_ipv6"
+      "strategy": "prefer_ipv4"
     }
   }
 }
