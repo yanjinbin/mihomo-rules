@@ -24,6 +24,10 @@ ANYTLS_PASSWORD=""
 
 SNI="${SNI:-www.tencentcloud.com}"
 REALITY_DEST_PORT="${REALITY_DEST_PORT:-443}"
+# Outbound DNS resolution strategy: auto (prefer_ipv4 on dual-stack, prefer_ipv6
+# on IPv6-only), prefer_ipv4, ipv4_only, prefer_ipv6, or ipv6_only.
+OUTBOUND_STRATEGY="${OUTBOUND_STRATEGY:-auto}"
+RESOLVED_OUTBOUND_STRATEGY=""
 
 BASE_DIR="${SING_BOX_HOME:-/root/sing-box}"
 BIN_PATH="$BASE_DIR/sing-box"
@@ -81,7 +85,8 @@ Installs sing-box and starts four inbounds with random credentials:
   * AnyTLS                         on 60006/tcp
 
 Usage:
-  ./sb6.sh              install (or repair) and start
+  ./sb6.sh [--outbound-strategy MODE]
+                        install (or repair) and start
   ./sb6.sh --show       print the share links for an existing install
   ./sb6.sh --client-config
                         write Clash, sing-box and Egern client configs
@@ -91,7 +96,10 @@ Client configs send China and LAN traffic direct and everything else through
 the proxy, with 223.5.5.5 as DNS. They contain credentials and are written to
 the state directory; an install rewrites them.
 
-Prefers IPv6 for client links, and prefers IPv4 for server outbound DNS resolution with IPv6 fallback.
+Prefers IPv6 for client links. Server outbound DNS strategy defaults to auto
+(prefer_ipv4 when public IPv4 is available, prefer_ipv6 on IPv6-only hosts).
+Override via OUTBOUND_STRATEGY or --outbound-strategy:
+  auto | prefer_ipv4 | ipv4_only | prefer_ipv6 | ipv6_only
 Clients must have IPv6 connectivity to use the generated IPv6 server address.
 
 Installs the latest stable sing-box release when reachable. On Alpine, the
@@ -118,13 +126,29 @@ USAGE
 }
 
 MODE=install
-case "${1:-}" in
-  ""|--install)         MODE=install ;;
-  --show)               MODE=show ;;
-  --client-config)      MODE=client-config ;;
-  --uninstall|--remove) MODE=uninstall ;;
-  -h|--help)            usage; exit 0 ;;
-  *) die "unknown option: $1 (try --show, --client-config or --uninstall)" ;;
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --install)            MODE=install ;;
+    --show)               MODE=show ;;
+    --client-config)      MODE=client-config ;;
+    --uninstall|--remove) MODE=uninstall ;;
+    --outbound-strategy)
+      [ "$#" -ge 2 ] || die "--outbound-strategy requires a value"
+      OUTBOUND_STRATEGY="$2"
+      shift
+      ;;
+    --outbound-strategy=*)
+      OUTBOUND_STRATEGY="${1#*=}"
+      ;;
+    -h|--help)            usage; exit 0 ;;
+    *) die "unknown option: $1 (try --show, --client-config, --outbound-strategy or --uninstall)" ;;
+  esac
+  shift
+done
+
+case "$OUTBOUND_STRATEGY" in
+  auto|prefer_ipv4|ipv4_only|prefer_ipv6|ipv6_only) ;;
+  *) die "invalid OUTBOUND_STRATEGY: $OUTBOUND_STRATEGY (expected auto, prefer_ipv4, ipv4_only, prefer_ipv6 or ipv6_only)" ;;
 esac
 
 case "$MODE" in
@@ -438,6 +462,22 @@ generate_credentials() {
   ANYTLS_PASSWORD=$(openssl rand -hex 16) || die "could not generate AnyTLS password"
 }
 
+resolve_outbound_strategy() {
+  case "$OUTBOUND_STRATEGY" in
+    auto)
+      if public_ip >/dev/null 2>&1; then
+        RESOLVED_OUTBOUND_STRATEGY="prefer_ipv4"
+      else
+        RESOLVED_OUTBOUND_STRATEGY="prefer_ipv6"
+      fi
+      ;;
+    *)
+      RESOLVED_OUTBOUND_STRATEGY="$OUTBOUND_STRATEGY"
+      ;;
+  esac
+  log "outbound DNS strategy: $RESOLVED_OUTBOUND_STRATEGY (configured: $OUTBOUND_STRATEGY)"
+}
+
 write_config() (
   umask 077
   # Set permissions before writing, including when replacing an existing file.
@@ -463,7 +503,7 @@ write_config() (
       }
     ],
     "final": "dns-local",
-    "strategy": "prefer_ipv4"
+    "strategy": "$RESOLVED_OUTBOUND_STRATEGY"
   },
   "inbounds": [
     {
@@ -571,7 +611,7 @@ write_config() (
     "final": "direct",
     "default_domain_resolver": {
       "server": "dns-local",
-      "strategy": "prefer_ipv4"
+      "strategy": "$RESOLVED_OUTBOUND_STRATEGY"
     }
   }
 }
@@ -1485,6 +1525,7 @@ do_install() {
   ensure_dirs
   generate_credentials
 
+  resolve_outbound_strategy
   log "writing configuration to $CONF_FILE"
   write_config
 
