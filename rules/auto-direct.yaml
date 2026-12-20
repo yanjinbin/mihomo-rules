@@ -1,13 +1,14 @@
 # NAME: auto-direct
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-13
-# DOMAIN: 1
+# UPDATED: 2026-12-20
+# DOMAIN: 2
 # DOMAIN-SUFFIX: 117
 # DOMAIN-KEYWORD: 4
-# IP-CIDR: 17
+# IP-CIDR: 26
+# IP-CIDR6: 9
 # IP-ASN: 1
-# TOTAL: 140
+# TOTAL: 159
 #
 # 直连兜底：NTP、国内站点、ZJU 校内、腾讯 ASN。
 # 模板以 RULE-SET,auto-direct,DIRECT 引用，条目里不写策略。
@@ -204,3 +205,13 @@ payload:
   # 🇹🇼 PEER739 TW（IPv4 / IPv6）
   - IP-CIDR,45.207.153.154/32,no-resolve
   - IP-CIDR6,2001:470:fa44:8a::1/128,no-resolve
+  # 🇭🇰 PEER1237-HK-CM（IPv4）
+  - IP-CIDR,195.58.149.66/32,no-resolve
+  # 🇺🇸 PEER4207-vmiss（IPv4）
+  - IP-CIDR,23.236.75.158/32,no-resolve
+  # 🇯🇵 Skyline Connect（IPv4 / IPv6）
+  - IP-CIDR,212.135.215.175/32,no-resolve
+  - IP-CIDR6,2a13:edc0:25:a9::a/128,no-resolve
+  # 🇭🇰 v6vps / v6vps2（IPv6）
+  - IP-CIDR6,2404:3881:129:2007::1/128,no-resolve
+  - IP-CIDR6,2404:3881:116:200c::1/128,no-resolve
