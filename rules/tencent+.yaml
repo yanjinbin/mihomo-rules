@@ -1,12 +1,14 @@
 # NAME: tencent+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-09
+# UPDATED: 2026-12-20
 # DOMAIN: 2
-# DOMAIN-SUFFIX: 16
+# DOMAIN-SUFFIX: 17
+# PROCESS-NAME: 2
+# PROCESS-NAME-WILDCARD: 1
 # IP-CIDR: 12
 # IP-ASN: 2
-# TOTAL: 32
+# TOTAL: 36
 #
 # 腾讯 / 微信 / QQ 核心域名与 ASN 直连兜底。
 # 从 blackmatrix7/ios_rule_script 的 Tencent_Classical.yaml（2518 条）提炼，
@@ -16,6 +18,8 @@ payload:
   # === 根域名（覆盖下列全部分支，无需逐条维护） ===
   # QQ 与微信：weixin.qq.com / mp.weixin.qq.com / v.qq.com / qzone / QQ 邮箱
   - DOMAIN-SUFFIX,qq.com
+  # 微信 Mars 调度与图片 CDN：dns.weixin.qq.com.cn
+  - DOMAIN-SUFFIX,qq.com.cn
   # 企业微信：work.weixin.qq.com、wxwork 客户端、会议 voov
   - DOMAIN-SUFFIX,weixin.com
   # 微信桥接服务
@@ -65,3 +69,9 @@ payload:
   # 启用后会把该 ASN 下的部分海外服务一并直连，影响现有分流策略，
   # 如确需覆盖跨境节点，先核对实际流量再取消注释。
   # - IP-ASN,132591,no-resolve
+
+  # === 客户端进程兜底（MacBook / Windows / Android；路由器 find-process-mode: off 时无副作用） ===
+  # 解决微信发图/语音直连运营商动态边缘 CDN IP（如移动 AS9808 的 UDP 443）不落入腾讯 ASN 的问题
+  - PROCESS-NAME-WILDCARD,WeChat*
+  - PROCESS-NAME,Weixin.exe
+  - PROCESS-NAME,com.tencent.mm
