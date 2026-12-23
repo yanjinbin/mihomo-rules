@@ -1,10 +1,9 @@
 # NAME: claude+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-13
+# UPDATED: 2026-12-23
 # DOMAIN: 9
-# DOMAIN-SUFFIX: 22
-# DOMAIN-KEYWORD: 5
+# DOMAIN-SUFFIX: 27
 # IP-CIDR: 3
 # IP-CIDR6: 1
 # IP-ASN: 5
@@ -56,15 +55,16 @@ payload:
   # 功能开关 / AB 测试
   - DOMAIN-SUFFIX,statsig.com
   - DOMAIN-SUFFIX,statsigapi.net
-  # Sentry 错误上报显式后缀 + 通配兜底
+  # Sentry 错误上报（仅匹配官方后缀，避免误吸第三方自建 Sentry）
   - DOMAIN-SUFFIX,sentry.io
-  - DOMAIN-KEYWORD,sentry
-  # Datadog RUM 当前接收端点：域名中间是连字符，suffix 抓不到，单列
+  # Datadog RUM 与各地区端点（us5/us3/eu1/ap1 等）
   - DOMAIN,browser-intake-us5.datadoghq.com
-  # Datadog 各地区端点（us5/us3/eu1/ap1，含 datadoghq.com/.eu）
-  - DOMAIN-KEYWORD,datadog
-  # 反欺诈检测
-  - DOMAIN-KEYWORD,sift
+  - DOMAIN-SUFFIX,datadoghq.com
+  - DOMAIN-SUFFIX,datadoghq.eu
+  - DOMAIN-SUFFIX,ddog-gov.com
+  # 反欺诈检测（精确后缀，避免 4 字母 keyword 误杀）
+  - DOMAIN-SUFFIX,sift.com
+  - DOMAIN-SUFFIX,siftscience.com
   # 遥测分析
   - DOMAIN,api.segment.io
 
@@ -104,9 +104,3 @@ payload:
   - IP-ASN,401551,no-resolve
   - IP-ASN,400243,no-resolve
   - IP-ASN,4167,no-resolve
-
-  # === 核心域名 keyword 兜底（放最后，避免抢占显式条目的优先级） ===
-  # 两条 keyword 覆盖所有含 claude / anthropic 的域名（含主站、API、MCP、Console、Workbench 及未来新增域名）
-  # 注意：classical 规则集里不写策略，实际出口由模板的 RULE-SET,claude+,Claude专用 决定
-  - DOMAIN-KEYWORD,claude
-  - DOMAIN-KEYWORD,anthropic

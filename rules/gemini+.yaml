@@ -1,11 +1,10 @@
 # NAME: gemini+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-13
+# UPDATED: 2026-12-23
 # DOMAIN: 3
-# DOMAIN-SUFFIX: 56
-# DOMAIN-KEYWORD: 5
-# TOTAL: 64
+# DOMAIN-SUFFIX: 59
+# TOTAL: 62
 #
 # Gemini / Google AI 域名集合。
 # 与 antigravity+.yaml 高度重叠，模板引用 antigravity+，本文件仅作备用。
@@ -15,9 +14,6 @@ payload:
   # =====================================================
   # Antigravity 智能体 & 平台后端
   # =====================================================
-
-  - DOMAIN-KEYWORD,gemini
-  - DOMAIN-KEYWORD,antigravity
 
   - DOMAIN-SUFFIX,play.google.com
   - DOMAIN-SUFFIX,antigravity-unleash.goog
@@ -160,10 +156,9 @@ payload:
   # =====================================================
 
   - DOMAIN-SUFFIX,notebooklm.google
-
-  - DOMAIN-KEYWORD,colab
-  - DOMAIN-KEYWORD,developerprofiles
-  - DOMAIN-KEYWORD,generativelanguage
+  - DOMAIN-SUFFIX,colab.research.google.com
+  - DOMAIN-SUFFIX,colab.google
+  - DOMAIN-SUFFIX,developerprofiles-pa.googleapis.com
 
   # 图片缩略图 CDN
   - DOMAIN-SUFFIX,lh.googleusercontent.com

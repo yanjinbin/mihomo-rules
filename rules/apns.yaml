@@ -1,9 +1,8 @@
 # NAME: apns
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-20
-# DOMAIN-SUFFIX: 2
-# DOMAIN-KEYWORD: 1
+# UPDATED: 2026-12-23
+# DOMAIN-SUFFIX: 3
 # PROCESS-NAME: 1
 # IP-CIDR: 5
 # IP-CIDR6: 4
@@ -20,7 +19,7 @@ payload:
 
   # Akamai / Edgekey 加速
   - DOMAIN-SUFFIX,akadns.net
-  - DOMAIN-KEYWORD,apple.com.edgekey.net
+  - DOMAIN-SUFFIX,apple.com.edgekey.net
 
   # iOS 内部推送进程（增强命中）
   - PROCESS-NAME,apsd

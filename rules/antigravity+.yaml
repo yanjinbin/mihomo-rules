@@ -1,12 +1,11 @@
 # NAME: antigravity+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-13
+# UPDATED: 2026-12-23
 # DOMAIN: 4
-# DOMAIN-SUFFIX: 34
-# DOMAIN-KEYWORD: 5
+# DOMAIN-SUFFIX: 42
 # IP-CIDR: 1
-# TOTAL: 44
+# TOTAL: 47
 #
 # Antigravity / Gemini / Google AI 域名与 IP 兜底。
 # 与 gemini+.yaml 内容高度重叠，模板只引用本文件；改域名时两处同步。
@@ -16,8 +15,10 @@ payload:
   # Antigravity 智能体 & 平台后端
   # =====================================================
 
-  - DOMAIN-KEYWORD,gemini
-  - DOMAIN-KEYWORD,antigravity
+  - DOMAIN-SUFFIX,gemini.google.com
+  - DOMAIN-SUFFIX,gemini.google
+  - DOMAIN-SUFFIX,antigravity.google
+  - DOMAIN-SUFFIX,antigravity-unleash.goog
   - DOMAIN-SUFFIX,play.google.com
   - DOMAIN-SUFFIX,trygravity.ai
 
@@ -106,10 +107,10 @@ payload:
   # notebooklm/labs/jules/flow/opal 各自的 .google 与 .google.com 成对条目。
   - DOMAIN-SUFFIX,google
   - DOMAIN-SUFFIX,google.com
-
-  - DOMAIN-KEYWORD,colab
-  - DOMAIN-KEYWORD,developerprofiles
-  - DOMAIN-KEYWORD,generativelanguage
+  - DOMAIN-SUFFIX,colab.research.google.com
+  - DOMAIN-SUFFIX,colab.google
+  - DOMAIN-SUFFIX,developerprofiles-pa.googleapis.com
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com
 
   # =====================================================
   # Antigravity 直连 IP 段

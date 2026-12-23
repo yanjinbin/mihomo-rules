@@ -1,10 +1,10 @@
 # NAME: auto-direct
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-20
+# UPDATED: 2026-12-23
 # DOMAIN: 2
-# DOMAIN-SUFFIX: 117
-# DOMAIN-KEYWORD: 4
+# DOMAIN-SUFFIX: 119
+# DOMAIN-KEYWORD: 2
 # IP-CIDR: 26
 # IP-CIDR6: 9
 # IP-ASN: 1
@@ -82,8 +82,8 @@ payload:
 
   # ===== ZJU 校内域名（含自定义追加）=====
   - DOMAIN-SUFFIX,zju.edu.cn
-  - DOMAIN-KEYWORD,cc98
-  - DOMAIN-KEYWORD,nexushd
+  - DOMAIN-SUFFIX,cc98.org
+  - DOMAIN-SUFFIX,nexushd.org
   - DOMAIN-SUFFIX,icsr.wiki
   - DOMAIN-SUFFIX,zjusec.com
   - DOMAIN-SUFFIX,zjusec.net
