@@ -4,7 +4,8 @@
 # UPDATED: 2026-12-23
 # DOMAIN: 3
 # DOMAIN-SUFFIX: 59
-# TOTAL: 62
+# DOMAIN-KEYWORD: 1
+# TOTAL: 63
 #
 # Gemini / Google AI 域名集合。
 # 与 antigravity+.yaml 高度重叠，模板引用 antigravity+，本文件仅作备用。
@@ -15,6 +16,7 @@ payload:
   # Antigravity 智能体 & 平台后端
   # =====================================================
 
+  - DOMAIN-KEYWORD,gemini
   - DOMAIN-SUFFIX,play.google.com
   - DOMAIN-SUFFIX,antigravity-unleash.goog
   - DOMAIN-SUFFIX,antigravity.google

@@ -4,8 +4,9 @@
 # UPDATED: 2026-12-23
 # DOMAIN: 4
 # DOMAIN-SUFFIX: 42
+# DOMAIN-KEYWORD: 1
 # IP-CIDR: 1
-# TOTAL: 47
+# TOTAL: 48
 #
 # Antigravity / Gemini / Google AI 域名与 IP 兜底。
 # 与 gemini+.yaml 内容高度重叠，模板只引用本文件；改域名时两处同步。
@@ -15,6 +16,7 @@ payload:
   # Antigravity 智能体 & 平台后端
   # =====================================================
 
+  - DOMAIN-KEYWORD,gemini
   - DOMAIN-SUFFIX,gemini.google.com
   - DOMAIN-SUFFIX,gemini.google
   - DOMAIN-SUFFIX,antigravity.google

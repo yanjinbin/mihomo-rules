@@ -4,10 +4,11 @@
 # UPDATED: 2026-12-23
 # DOMAIN: 9
 # DOMAIN-SUFFIX: 27
+# DOMAIN-KEYWORD: 2
 # IP-CIDR: 3
 # IP-CIDR6: 1
 # IP-ASN: 5
-# TOTAL: 45
+# TOTAL: 47
 #
 # Claude / Anthropic 全量域名、遥测、NTP 时区对齐与 IP/ASN 兜底。
 
@@ -55,16 +56,18 @@ payload:
   # 功能开关 / AB 测试
   - DOMAIN-SUFFIX,statsig.com
   - DOMAIN-SUFFIX,statsigapi.net
-  # Sentry 错误上报（仅匹配官方后缀，避免误吸第三方自建 Sentry）
+  # Sentry 错误上报
   - DOMAIN-SUFFIX,sentry.io
+  - DOMAIN-KEYWORD,sentry
   # Datadog RUM 与各地区端点（us5/us3/eu1/ap1 等）
   - DOMAIN,browser-intake-us5.datadoghq.com
   - DOMAIN-SUFFIX,datadoghq.com
   - DOMAIN-SUFFIX,datadoghq.eu
   - DOMAIN-SUFFIX,ddog-gov.com
-  # 反欺诈检测（精确后缀，避免 4 字母 keyword 误杀）
+  # 反欺诈检测
   - DOMAIN-SUFFIX,sift.com
   - DOMAIN-SUFFIX,siftscience.com
+  - DOMAIN-KEYWORD,sift
   # 遥测分析
   - DOMAIN,api.segment.io
 
