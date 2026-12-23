@@ -2,13 +2,13 @@
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
 # UPDATED: 2026-12-23
-# DOMAIN: 9
-# DOMAIN-SUFFIX: 27
+# DOMAIN: 10
+# DOMAIN-SUFFIX: 31
 # DOMAIN-KEYWORD: 2
 # IP-CIDR: 3
 # IP-CIDR6: 1
 # IP-ASN: 5
-# TOTAL: 47
+# TOTAL: 52
 #
 # Claude / Anthropic 全量域名、遥测、NTP 时区对齐与 IP/ASN 兜底。
 
@@ -47,10 +47,13 @@ payload:
   - DOMAIN-SUFFIX,withpersona.com
   # KYC 认证邮件通知
   - DOMAIN-SUFFIX,frompersona.com
+  # Yoti 身份 / 年龄 KYC 核验
+  - DOMAIN-SUFFIX,yoti.com
 
   # === 登录风控挑战 ===
-  # claude.ai 登录页的 Cloudflare 挑战，出口需与主域名一致
+  # claude.ai 登录页的 Cloudflare / hCaptcha 挑战，出口需与主域名一致
   - DOMAIN-SUFFIX,challenges.cloudflare.com
+  - DOMAIN-SUFFIX,hcaptcha.com
 
   # === 监控 & 遥测 ===
   # 功能开关 / AB 测试
@@ -59,8 +62,9 @@ payload:
   # Sentry 错误上报
   - DOMAIN-SUFFIX,sentry.io
   - DOMAIN-KEYWORD,sentry
-  # Datadog RUM 与各地区端点（us5/us3/eu1/ap1 等）
+  # Datadog RUM 与各地区端点（us5/us3/eu1/ap1 等；US5 实际使用连字符主机名）
   - DOMAIN,browser-intake-us5.datadoghq.com
+  - DOMAIN,browser-intake-us5-datadoghq.com
   - DOMAIN-SUFFIX,datadoghq.com
   - DOMAIN-SUFFIX,datadoghq.eu
   - DOMAIN-SUFFIX,ddog-gov.com
@@ -85,10 +89,11 @@ payload:
   # === 客服 / 订阅 / 第三方 widget ===
   # iOS App 订阅/内购状态验证
   - DOMAIN,api.revenuecat.com
-  # Intercom 在线客服
+  # Intercom 在线客服与静态资源 / 聊天通道
   - DOMAIN-SUFFIX,intercom.io
-  # Intercom 静态资源 CDN
   - DOMAIN-SUFFIX,intercomcdn.com
+  - DOMAIN-SUFFIX,intercomassets.com
+  - DOMAIN-SUFFIX,intercom-messenger.com
   # Fathom 访问统计（含 CDN）
   - DOMAIN-SUFFIX,usefathom.com
 
