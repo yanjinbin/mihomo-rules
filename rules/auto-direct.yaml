@@ -1,14 +1,14 @@
 # NAME: auto-direct
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-23
+# UPDATED: 2026-12-25
 # DOMAIN: 2
-# DOMAIN-SUFFIX: 119
+# DOMAIN-SUFFIX: 120
 # DOMAIN-KEYWORD: 2
 # IP-CIDR: 26
 # IP-CIDR6: 9
 # IP-ASN: 1
-# TOTAL: 159
+# TOTAL: 160
 #
 # 直连兜底：NTP、国内站点、ZJU 校内、腾讯 ASN。
 # 模板以 RULE-SET,auto-direct,DIRECT 引用，条目里不写策略。
@@ -28,6 +28,7 @@ payload:
   - DOMAIN-SUFFIX,kanju.ai
   - DOMAIN-SUFFIX,bytetos.com
   - DOMAIN-SUFFIX,oralcure.icu
+  - DOMAIN-SUFFIX,qdpengsen.com
 
   # 予舍（yushe）国内站点，源站 WAF 拒绝机房 IP
   - DOMAIN-SUFFIX,yushe.org
