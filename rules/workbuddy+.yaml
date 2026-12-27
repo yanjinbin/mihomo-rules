@@ -1,0 +1,36 @@
+# NAME: workbuddy+
+# AUTHOR: yanjinbin
+# REPO: https://github.com/yanjinbin/mihomo-rules/rules
+# UPDATED: 2026-12-27
+# DOMAIN: 2
+# DOMAIN-SUFFIX: 6
+# PROCESS-NAME-WILDCARD: 2
+# PROCESS-PATH-WILDCARD: 2
+# TOTAL: 12
+#
+# WorkBuddy AI（国际版）域名、登录风控与 macOS / Windows 进程分流规则。
+# 模板需置于 GEOSITE,tencent 之前，避免 codebuddy.ai / turingfraud.net / tgalileo.com / myqcloud.com 被腾讯直连提前截胡。
+# 路由器 find-process-mode: off 时，下方 PROCESS-* 条目无副作用。
+
+payload:
+  # === 核心业务与下载域名（国际版） ===
+  - DOMAIN-SUFFIX,workbuddy.ai
+  - DOMAIN-SUFFIX,codebuddy.ai
+  - DOMAIN-SUFFIX,codebuddy.work
+
+  # === 登录风控、验证码与崩溃上报（国际版强绑定） ===
+  - DOMAIN-SUFFIX,turingfraud.net
+  - DOMAIN-SUFFIX,tgalileo.com
+  - DOMAIN,global.captcha.gtimg.com
+
+  # === 新加坡海外对象存储 / 文档接口 ===
+  - DOMAIN,genie-1328495429.cos.ap-singapore.myqcloud.com
+  - DOMAIN-SUFFIX,ap-singapore.api.tencentsmh.com
+
+  # === 客户端进程兜底（macOS / Windows；不误伤国内版 WorkBuddy.app） ===
+  # macOS 主进程可执行名为 Electron，靠路径匹配精准命中主进程、全部 Helper 与内置 Node 扩展，同时覆盖 Windows 安装目录
+  - PROCESS-PATH-WILDCARD,*WorkBuddy AI*
+  - PROCESS-PATH-WILDCARD,*.workbuddy-ai*
+  # macOS Helper 与 Windows 主程序 / 子进程（WorkBuddy AI.exe / WorkBuddy AI Helper.exe / WorkBuddyAI.exe）
+  - PROCESS-NAME-WILDCARD,WorkBuddy AI*
+  - PROCESS-NAME-WILDCARD,WorkBuddyAI*
