@@ -2,11 +2,11 @@
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
 # UPDATED: 2026-12-27
-# DOMAIN: 2
+# DOMAIN: 3
 # DOMAIN-SUFFIX: 6
 # PROCESS-NAME-WILDCARD: 2
 # PROCESS-PATH-WILDCARD: 2
-# TOTAL: 12
+# TOTAL: 13
 #
 # WorkBuddy AI（国际版）域名、登录风控与 macOS / Windows 进程分流规则。
 # 模板需置于 GEOSITE,tencent 之前，避免 codebuddy.ai / turingfraud.net / tgalileo.com / myqcloud.com 被腾讯直连提前截胡。
@@ -18,9 +18,10 @@ payload:
   - DOMAIN-SUFFIX,codebuddy.ai
   - DOMAIN-SUFFIX,codebuddy.work
 
-  # === 登录风控、验证码与崩溃上报（国际版强绑定） ===
+  # === 登录风控、验证码与遥测/崩溃上报（国际版同出口对齐） ===
   - DOMAIN-SUFFIX,turingfraud.net
   - DOMAIN-SUFFIX,tgalileo.com
+  - DOMAIN,galileotelemetry.tencent.com
   - DOMAIN,global.captcha.gtimg.com
 
   # === 新加坡海外对象存储 / 文档接口 ===
