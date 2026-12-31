@@ -1,49 +1,42 @@
 # NAME: gemini+
 # AUTHOR: yanjinbin
 # REPO: https://github.com/yanjinbin/mihomo-rules/rules
-# UPDATED: 2026-12-23
+# UPDATED: 2026-12-30
 # DOMAIN: 3
-# DOMAIN-SUFFIX: 59
+# DOMAIN-SUFFIX: 64
 # DOMAIN-KEYWORD: 1
-# TOTAL: 63
+# IP-CIDR: 1
+# TOTAL: 69
 #
-# Gemini / Google AI 域名集合。
-# 与 antigravity+.yaml 高度重叠，模板引用 antigravity+，本文件仅作备用。
+# Gemini / Google AI 域名与 IP 兜底（主用规则集）。
+# 与 antigravity+.yaml 规则内容完全一致，保留后者兼容旧订阅；改规则时两处同步。
 
 payload:
-
   # =====================================================
-  # Antigravity 智能体 & 平台后端
+  # Gemini / Antigravity 智能体 & 平台后端
   # =====================================================
-
   - DOMAIN-KEYWORD,gemini
-  - DOMAIN-SUFFIX,play.google.com
-  - DOMAIN-SUFFIX,antigravity-unleash.goog
+  - DOMAIN-SUFFIX,gemini.google.com
+  - DOMAIN-SUFFIX,gemini.google
   - DOMAIN-SUFFIX,antigravity.google
+  - DOMAIN-SUFFIX,antigravity-unleash.goog
+  - DOMAIN-SUFFIX,play.google.com
   - DOMAIN-SUFFIX,trygravity.ai
-
   - DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
-
 
   # =====================================================
   # Gemini 网页端 & AI Studio
   # =====================================================
-
-  - DOMAIN-SUFFIX,gemini.google.com
-  - DOMAIN-SUFFIX,gemini.google
-
   - DOMAIN-SUFFIX,bard.google.com
-
   - DOMAIN-SUFFIX,aistudio.google
+  - DOMAIN-SUFFIX,aistudio.google.com
   - DOMAIN-SUFFIX,ai.google.dev
-
+  - DOMAIN-SUFFIX,ai.studio
   - DOMAIN,makersuite.google.com
-
 
   # =====================================================
   # Google 登录 / OAuth / Identity
   # =====================================================
-
   - DOMAIN-SUFFIX,accounts.google.com
   - DOMAIN,myaccount.google.com
   - DOMAIN,account.google.com
@@ -51,11 +44,9 @@ payload:
   - DOMAIN-SUFFIX,oauthaccountmanager.googleapis.com
   - DOMAIN-SUFFIX,recaptcha.net
 
-
   # =====================================================
   # Google Client API
   # =====================================================
-
   - DOMAIN-SUFFIX,clients.google.com
   - DOMAIN-SUFFIX,clients1.google.com
   - DOMAIN-SUFFIX,clients2.google.com
@@ -68,104 +59,82 @@ payload:
   - DOMAIN-SUFFIX,clients9.google.com
   - DOMAIN-SUFFIX,clients10.google.com
 
-
   # =====================================================
   # Vertex AI / Gemini API
   # =====================================================
   - DOMAIN-SUFFIX,generativelanguage.googleapis.com
   - DOMAIN-SUFFIX,googleapis.com
   - DOMAIN-SUFFIX,apis.google.com
-
   - DOMAIN-SUFFIX,aiplatform.googleapis.com
   - DOMAIN-SUFFIX,vertexai.google
-
 
   # =====================================================
   # Gemini / AI Studio 新后端 Alkali
   # =====================================================
-
   - DOMAIN-SUFFIX,alkali-pa.googleapis.com
   - DOMAIN-SUFFIX,alkalimakersuite.googleapis.com
   - DOMAIN-SUFFIX,alkalimakersuite-pa.clients6.google.com
 
-
   # =====================================================
   # Google AI / DeepMind
   # =====================================================
-
   - DOMAIN-SUFFIX,deepmind.com
   - DOMAIN-SUFFIX,deepmind.google
-
   - DOMAIN-SUFFIX,ai.google
   - DOMAIN-SUFFIX,generativeai.google
-
+  - DOMAIN-SUFFIX,gemma.ai
 
   # =====================================================
-  # Google 用户资源
+  # Google 用户资源 & 图片缩略图 CDN
   # =====================================================
-
   - DOMAIN-SUFFIX,googleusercontent.com
-
-
-  # =====================================================
-  # Google 官方 / 新域名
-  # =====================================================
-
-  - DOMAIN-SUFFIX,withgoogle.com
-  - DOMAIN-SUFFIX,goog
-
-
-  # =====================================================
-  # Google CDN / Static
-  # =====================================================
-
-  - DOMAIN-SUFFIX,gstatic.com
-
-
-  # =====================================================
-  # Google Video / Media
-  # =====================================================
-
-  - DOMAIN-SUFFIX,googlevideo.com
-
-
-  # =====================================================
-  # Gemini / Cloud Code / AI Backend
-  # =====================================================
-
-  - DOMAIN-SUFFIX,agenticpermission.pa.googleapis.com
-
-  - DOMAIN-SUFFIX,optimizationguide-pa.googleapis.com
-
-  - DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com
-
-  - DOMAIN-SUFFIX,content-autofill.googleapis.com
-
-  - DOMAIN-SUFFIX,play.googleapis.com
-
-
-  # =====================================================
-  # Google Network / Telemetry
-  # =====================================================
-
-  - DOMAIN-SUFFIX,nel.goog
-  - DOMAIN-SUFFIX,nel.cloudflare.com
-  - DOMAIN-SUFFIX,googletagmanager.com
-
-
-  # =====================================================
-  # NotebookLM / Colab / Developer
-  # =====================================================
-
-  - DOMAIN-SUFFIX,notebooklm.google
-  - DOMAIN-SUFFIX,colab.research.google.com
-  - DOMAIN-SUFFIX,colab.google
-  - DOMAIN-SUFFIX,developerprofiles-pa.googleapis.com
-
-  # 图片缩略图 CDN
   - DOMAIN-SUFFIX,lh.googleusercontent.com
   - DOMAIN-SUFFIX,lh0.googleusercontent.com
   - DOMAIN-SUFFIX,lh1.googleusercontent.com
   - DOMAIN-SUFFIX,lh2.googleusercontent.com
   - DOMAIN-SUFFIX,lh3.googleusercontent.com
 
+  # =====================================================
+  # Google 官方 / 新域名 & CDN
+  # =====================================================
+  - DOMAIN-SUFFIX,withgoogle.com
+  - DOMAIN-SUFFIX,goog
+  - DOMAIN-SUFFIX,gstatic.com
+
+  # =====================================================
+  # Google Video / Media
+  # =====================================================
+  - DOMAIN-SUFFIX,googlevideo.com
+
+  # =====================================================
+  # Gemini / Cloud Code / AI Backend
+  # =====================================================
+  - DOMAIN-SUFFIX,agenticpermission.pa.googleapis.com
+  - DOMAIN-SUFFIX,optimizationguide-pa.googleapis.com
+  - DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com
+  - DOMAIN-SUFFIX,content-autofill.googleapis.com
+  - DOMAIN-SUFFIX,play.googleapis.com
+
+  # =====================================================
+  # Google Network / Telemetry
+  # =====================================================
+  - DOMAIN-SUFFIX,nel.goog
+  - DOMAIN-SUFFIX,nel.cloudflare.com
+  - DOMAIN-SUFFIX,googletagmanager.com
+
+  # =====================================================
+  # NotebookLM / Colab / Developer
+  # =====================================================
+  # google 覆盖 *.google，google.com 覆盖 *.google.com；两行合并原先的
+  # notebooklm/labs/jules/flow/opal 各自的 .google 与 .google.com 成对条目。
+  - DOMAIN-SUFFIX,google
+  - DOMAIN-SUFFIX,google.com
+  - DOMAIN-SUFFIX,notebooklm.google
+  - DOMAIN-SUFFIX,colab.research.google.com
+  - DOMAIN-SUFFIX,colab.google
+  - DOMAIN-SUFFIX,developerprofiles-pa.googleapis.com
+
+  # =====================================================
+  # Gemini / Google AI 直连 IP 段兜底
+  # =====================================================
+  - IP-CIDR,172.217.112.0/21,no-resolve
